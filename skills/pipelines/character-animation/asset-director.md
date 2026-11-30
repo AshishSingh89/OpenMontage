@@ -13,6 +13,7 @@ Before authoring or generating animation assets, read the relevant Layer 3 skill
 - `svg-character-animation`
 - `pose-library-design`
 - `skeleton-motion` for standard motions (walk, wave, punch, climb ...) stored in `motion_library/` and played on a stickman or painted parts: pick them with the `motion_library` tool instead of re-authoring motion each video
+- `pixelfx` for SMALL, SHARP pixel-art accents only (a hit spark, a pickup glint, a small burst, a UI pop): pick them with the `pixelfx` tool. Not for full-frame weather or backgrounds, and not for characters (use `skeleton-motion`)
 - `canvas-procedural-animation` when p5/canvas effects are used
 - `character-animation-qa` before review
 - `gsap-core`, `gsap-timeline`, and `gsap-react` for GSAP/Remotion work

@@ -182,6 +182,7 @@ stages:
       - math_animate
       - diagram_gen
       - code_snippet
+      - pixelfx
       - threejs_world
       - threejs_asset_catalog
       - atlas_3d

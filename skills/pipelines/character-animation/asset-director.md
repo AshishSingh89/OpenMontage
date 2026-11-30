@@ -12,6 +12,7 @@ Before authoring or generating animation assets, read the relevant Layer 3 skill
 - `character-rigging`
 - `svg-character-animation`
 - `pose-library-design`
+- `skeleton-motion` for standard motions (walk, wave, punch, climb ...) stored in `motion_library/` and played on a stickman or painted parts: pick them with the `motion_library` tool instead of re-authoring motion each video
 - `canvas-procedural-animation` when p5/canvas effects are used
 - `character-animation-qa` before review
 - `gsap-core`, `gsap-timeline`, and `gsap-react` for GSAP/Remotion work

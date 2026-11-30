@@ -1,0 +1,175 @@
+{
+  "version": "1.0",
+  "fps": 30,
+  "joints": [
+    "hips",
+    "neck",
+    "head",
+    "shR",
+    "elR",
+    "wrR",
+    "shL",
+    "elL",
+    "wrL",
+    "hpR",
+    "knR",
+    "anR",
+    "toR",
+    "hpL",
+    "knL",
+    "anL",
+    "toL"
+  ],
+  "motions": [
+    {
+      "name": "climb",
+      "category": "locomotion",
+      "description": "climbs steps",
+      "source": "CMU 13_35",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 72,
+      "duration_seconds": 2.4,
+      "window_seconds": [
+        1.23,
+        3.63
+      ],
+      "in_place": true,
+      "loop_error": 0.6545,
+      "loopable": false,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/climb.side.json",
+        "front": "tracks/climb.front.json"
+      }
+    },
+    {
+      "name": "knee_lift",
+      "category": "action",
+      "description": "lifts a knee and plants the foot (stomp)",
+      "source": "CMU 86_06",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 60,
+      "duration_seconds": 2.0,
+      "window_seconds": [
+        28.23,
+        30.23
+      ],
+      "in_place": true,
+      "loop_error": 0.037,
+      "loopable": true,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/knee_lift.side.json",
+        "front": "tracks/knee_lift.front.json"
+      }
+    },
+    {
+      "name": "pull",
+      "category": "action",
+      "description": "crouches and pulls a heavy object toward the body (low pull, not a lean-back)",
+      "source": "CMU 81_07",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 72,
+      "duration_seconds": 2.4,
+      "window_seconds": [
+        0.0,
+        2.4
+      ],
+      "in_place": true,
+      "loop_error": 0.4367,
+      "loopable": false,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/pull.side.json",
+        "front": "tracks/pull.front.json"
+      }
+    },
+    {
+      "name": "punch",
+      "category": "combat",
+      "description": "throws a punch (the arm extends forward about 0.8 s in), then recovers",
+      "source": "CMU 02_05",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 43,
+      "duration_seconds": 1.43,
+      "window_seconds": [
+        12.07,
+        13.5
+      ],
+      "in_place": true,
+      "loop_error": 0.0858,
+      "loopable": false,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/punch.side.json",
+        "front": "tracks/punch.front.json"
+      }
+    },
+    {
+      "name": "walk",
+      "category": "locomotion",
+      "description": "walks (in place), one clean gait cycle",
+      "source": "CMU 02_01",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 33,
+      "duration_seconds": 1.1,
+      "window_seconds": [
+        1.567,
+        2.667
+      ],
+      "in_place": true,
+      "loop_error": 0.0375,
+      "loopable": true,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/walk.side.json",
+        "front": "tracks/walk.front.json"
+      }
+    },
+    {
+      "name": "wave",
+      "category": "gesture",
+      "description": "raises a hand and waves hello",
+      "source": "CMU 141_16",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 75,
+      "duration_seconds": 2.5,
+      "window_seconds": [
+        0.0,
+        2.5
+      ],
+      "in_place": true,
+      "loop_error": 0.0175,
+      "loopable": true,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/wave.side.json",
+        "front": "tracks/wave.front.json"
+      }
+    }
+  ]
+}

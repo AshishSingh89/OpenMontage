@@ -17,7 +17,7 @@ license: MIT
 - **Optional, and say so.** Mention the plan in the proposal (which effect, on which beat) so the user can veto it; drop it if it only decorates.
 
 ## Our own effects (`custom/`)
-- `custom/power-aura`: power seeping off a standing figure (flame wisps rising along the body, soft light halo, floor pulse, sparks). Drawn for a figure ~100 px tall with feet at the pivot: scale it so 100 px x scale = the character's on-screen height (Hanuman at 960x540 is ~300 px: `scale={3}`, `x/y` at his feet). Options: `palette`, `width` (body width), `strength` (0..1.5). Static placement only so far: it does not follow joints.
+- `custom/power-aura`: power seeping off a standing figure (flame wisps rising along the body, soft light halo, floor pulse, sparks). Drawn for a figure ~100 px tall with feet at the pivot: scale it so 100 px x scale = the character's on-screen height (Hanuman at 960x540 is ~300 px: `scale={3}`, `x/y` at his feet). Options: `palette`, `width` (body width), `strength` (0..1.5). To make it follow a `SkeletonPlayer` character, use `figureAnchor` (below).
 - Author more with the upstream authoring loop (write `src/fx/custom/<name>.js`, `node tools/render.mjs custom/<name> --zoom 3`, look at the contact sheet, fix, `node tools/check.mjs custom/<name>`). Mind the toolkit's signatures (e.g. `smooth(e0, e1, x)`): a NaN coordinate makes `p.line` loop forever.
 
 ## Pick and stage (tool: `pixelfx`)
@@ -41,6 +41,15 @@ import { PixelFx } from "../../remotion-composer/src/pixelfx";
 - **`cropBottom`** (effect pixels): cuts the effect's baked-in ground. `weather/fireflies` draws grass along the bottom (crop about 26 to remove it) and `weather/snow` a snowdrift: both would sit over your own ground and subtitles. Check the bottom edge of every full-frame effect.
 - **Full-frame effects** (320x180, 16:9) suit 16:9 videos; for 9:16 render with a bigger scale and offset, or pick small effects.
 - `opacity` and `blendMode` (`screen` suits glows) soften an effect further.
+
+## Follow a skeleton character (`figureAnchor`)
+```tsx
+import { figureAnchor } from "../../remotion-composer/src/skeleton";
+const a = figureAnchor({ tracks, i, x, groundY, legPx, layout, mirrorAboutX: HAN.x });   // same args as SkeletonPlayer (+ plant:false for jumps)
+const scale = Math.max(1, Math.round(a.heightPx / 100));                                  // 100 = the aura's own figure height (effect px)
+<PixelFx sheet="pixelfx/aura.png" x={a.centerX} y={a.feet[1]} scale={scale} />
+```
+`figureAnchor` uses the player's own maths, so it matches every frame: `feet`, `hips`, `neck`, `head`, `top`, `centerX`, `heightPx`. Pass `mirrorAboutX` when the player sits in a mirrored group (a left-facing character in Story.tsx). Put the `PixelFx` outside any camera-zoom group, or apply the same camera transform to it. The aura follows position and crouch, not lean: the sprite stays upright (rotating pixel art breaks the grid). Effects at a limb (a glow at the hands) use `a.neck` / the solved wrists the same way: stage a small effect and place it on that point.
 
 ## Check before delivering
 Scrub the real scene at the effect's key frames (a still at start, middle and after a one-shot ends). Confirm: crisp pixels (no blur), the scale matches other pixel elements, nothing covers captions, and the effect's mood fits the beat. Remove it if it only decorates.

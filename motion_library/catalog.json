@@ -44,7 +44,8 @@
       "tracks": {
         "side": "tracks/climb.side.json",
         "front": "tracks/climb.front.json"
-      }
+      },
+      "travel_speed": 0.275
     },
     {
       "name": "knee_lift",
@@ -69,7 +70,8 @@
       "tracks": {
         "side": "tracks/knee_lift.side.json",
         "front": "tracks/knee_lift.front.json"
-      }
+      },
+      "travel_speed": 0.084
     },
     {
       "name": "pull",
@@ -94,7 +96,8 @@
       "tracks": {
         "side": "tracks/pull.side.json",
         "front": "tracks/pull.front.json"
-      }
+      },
+      "travel_speed": 0.053
     },
     {
       "name": "punch",
@@ -119,7 +122,8 @@
       "tracks": {
         "side": "tracks/punch.side.json",
         "front": "tracks/punch.front.json"
-      }
+      },
+      "travel_speed": 0.052
     },
     {
       "name": "walk",
@@ -144,7 +148,8 @@
       "tracks": {
         "side": "tracks/walk.side.json",
         "front": "tracks/walk.front.json"
-      }
+      },
+      "travel_speed": 1.433
     },
     {
       "name": "wave",
@@ -169,7 +174,8 @@
       "tracks": {
         "side": "tracks/wave.side.json",
         "front": "tracks/wave.front.json"
-      }
+      },
+      "travel_speed": 0.012
     }
   ]
 }

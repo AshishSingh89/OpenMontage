@@ -122,6 +122,8 @@ def test_add_stage_remove_roundtrip(tmp_path, bvh):
     staged = mt.stage_tracks(["gait"], tmp_path / "public", views=("side", "front"), library=lib)
     assert sorted(staged) == ["tracks/gait.front.json", "tracks/gait.side.json"]
     assert (tmp_path / "public" / "tracks" / "gait.side.json").is_file()
+    staged_meta = json.loads((tmp_path / "public" / "tracks" / "catalog.json").read_text())
+    assert staged_meta["gait"]["loopable"] is True and staged_meta["gait"]["travel_speed"] == e["travel_speed"]
     with pytest.raises(KeyError, match="unknown motion"):
         mt.stage_tracks(["nope"], tmp_path / "public", library=lib)
     assert mt.remove_motion("gait", lib) and not mt.remove_motion("gait", lib)
@@ -198,3 +200,27 @@ def test_the_player_import_is_allowed_in_atelier_projects():
     example = (ROOT / ".agents/skills/skeleton-motion/example/Demo.tsx").read_text(encoding="utf-8")
     assert 'from "../../src/skeleton"' in example
     assert not pat.search(example), "the engine import must not trip the stock-reuse check"
+
+
+def test_travel_speed_measures_ground_travel_and_is_zero_on_the_spot(tmp_path):
+    """A clip whose hips move 5 units forward in 1 s vs one that stands still."""
+    def build(travel):
+        text = _synthetic_bvh(121, None).splitlines()
+        i = text.index("MOTION") + 3
+        for k in range(i, len(text)):
+            v = text[k].split()
+            v[0] = str(travel * (k - i) / 120)       # Xposition of the root, 120 fps
+            text[k] = " ".join(v)
+        return "\n".join(text) + "\n"
+    moving, still = tmp_path / "moving.bvh", tmp_path / "still.bvh"
+    moving.write_text(build(5.0))
+    still.write_text(build(0.0))
+    leg = 8.0  # synthetic skeleton: hip-to-ankle is 4 + 4
+    assert mt.travel_speed(moving, start=0.0, end=1.0) == pytest.approx(5.0 / leg, abs=0.03)
+    assert mt.travel_speed(still, start=0.0, end=1.0) == pytest.approx(0.0, abs=0.01)
+
+
+def test_every_shipped_motion_records_a_travel_speed():
+    speeds = {m["name"]: m["travel_speed"] for m in mt.load_catalog()["motions"]}
+    assert all(isinstance(v, float) and v >= 0 for v in speeds.values())
+    assert 1.0 < speeds["walk"] < 2.0 and speeds["wave"] < 0.3     # walking travels about 1.4 leg lengths per second

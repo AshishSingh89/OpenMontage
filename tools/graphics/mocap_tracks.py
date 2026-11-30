@@ -92,6 +92,26 @@ def bvh_to_tracks(path: str | Path, *, start: float = 0.0, end: float | None = N
     return {"fps": fps, "view": view, "frames": len(rows), "leg": 1.0, "joints": out, "source": Path(path).name}
 
 
+def travel_speed(path: str | Path, *, start: float, end: float | None = None, fps: int = FPS) -> float:
+    """How fast the performer's hips travel across the ground in the clip window, in leg lengths per second.
+
+    The tracks are stored in place; a scene scrolls the ground at this speed (times the character's leg length in px)
+    so the feet do not skate. Near zero for motions that stay on the spot.
+    """
+    joints, order, data, ft = parse_bvh(path)
+    step = max(1, round(1.0 / (fps * ft)))
+    i0 = max(1, int(start / ft))
+    rows = data[i0:(len(data) if end is None else min(len(data), int(end / ft))):step]
+    if len(rows) < 2:
+        raise ValueError("clip window is empty")
+    a, b = fk(joints, order, rows[0]), fk(joints, order, rows[-1])
+    up = _unit(a["Neck"] - a["Hips"])
+    leg = float(np.linalg.norm(a["RightLeg"] - a["RightUpLeg"]) + np.linalg.norm(a["RightFoot"] - a["RightLeg"]))
+    d = b["Hips"] - a["Hips"]
+    d = d - (d @ up) * up
+    return round(float(np.linalg.norm(d)) / leg / ((len(rows) - 1) / fps), 3)
+
+
 def loop_error(tracks: dict[str, Any]) -> float:
     """Pose difference between the last and the first frame (leg lengths, mean per joint). Small means it loops cleanly."""
     j = tracks["joints"]
@@ -158,6 +178,7 @@ def add_motion(name: str, bvh: str | Path, *, start: float = 0.0, end: float | N
         "license": license, "fps": FPS, "frames": any_t["frames"], "duration_seconds": round(any_t["frames"] / FPS, 2),
         "window_seconds": [start, end], "in_place": True, "loop_error": err, "loopable": bool(loop if loop is not None else err < 0.06),
         "views": list(views), "tracks": files,
+        "travel_speed": travel_speed(bvh, start=start, end=end),   # leg lengths per second across the ground (scroll the scene at this)
     }
     cat = load_catalog(library)
     cat["motions"] = [m for m in cat["motions"] if m["name"] != name] + [entry]
@@ -209,11 +230,15 @@ def validate_library(library: Path = LIBRARY_DIR) -> list[str]:
 
 
 def stage_tracks(names: list[str], public_dir: str | Path, *, views: tuple[str, ...] = ("side",), library: Path = LIBRARY_DIR) -> list[str]:
-    """Copy chosen motions into `<public_dir>/tracks/` so a Remotion project can staticFile() them. Returns the relative paths."""
+    """Copy chosen motions into `<public_dir>/tracks/` so a Remotion project can staticFile() them. Returns the relative paths.
+
+    Also writes `<public_dir>/tracks/catalog.json` ({name: {frames, duration_seconds, loopable, travel_speed, views}})."""
     cat = {m["name"]: m for m in load_catalog(library)["motions"]}
     dest = Path(public_dir) / "tracks"
     dest.mkdir(parents=True, exist_ok=True)
     staged = []
+    meta_path = dest / "catalog.json"          # per-project subset: what a scene needs to know about each staged motion
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     for n in names:
         if n not in cat:
             raise KeyError(f"unknown motion '{n}'; available: {', '.join(sorted(cat))}")
@@ -223,6 +248,9 @@ def stage_tracks(names: list[str], public_dir: str | Path, *, views: tuple[str, 
                 raise KeyError(f"motion '{n}' has no '{v}' view (has: {', '.join(cat[n]['views'])})")
             shutil.copy2(library / rel, dest / Path(rel).name)
             staged.append(f"tracks/{Path(rel).name}")
+        m = cat[n]
+        meta[n] = {k: m.get(k) for k in ("frames", "duration_seconds", "loopable", "travel_speed", "views")}
+    meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return staged
 
 

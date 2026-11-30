@@ -22,6 +22,33 @@
   ],
   "motions": [
     {
+      "name": "back_slide",
+      "category": "locomotion",
+      "description": "walks backward in place (closest CMU match to a back slide)",
+      "source": "CMU 69_34",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 33,
+      "duration_seconds": 1.1,
+      "window_seconds": [
+        5.533,
+        6.6
+      ],
+      "in_place": true,
+      "loop_error": 0.0277,
+      "loopable": true,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/back_slide.side.json",
+        "front": "tracks/back_slide.front.json"
+      },
+      "travel_speed": -0.819,
+      "airborne": false
+    },
+    {
       "name": "climb",
       "category": "locomotion",
       "description": "climbs steps",
@@ -45,7 +72,110 @@
         "side": "tracks/climb.side.json",
         "front": "tracks/climb.front.json"
       },
-      "travel_speed": 0.275
+      "travel_speed": 0.274,
+      "airborne": false
+    },
+    {
+      "name": "fly_cruise",
+      "category": "action",
+      "description": "level flight, arms forward, legs trailing, with a gentle sway (authored loop)",
+      "source": "authored (OpenMontage)",
+      "license": "MIT: authored in this repository, not captured data",
+      "fps": 30,
+      "frames": 45,
+      "duration_seconds": 1.5,
+      "window_seconds": [
+        null,
+        null
+      ],
+      "in_place": true,
+      "loop_error": 0.0,
+      "loopable": true,
+      "views": [
+        "side"
+      ],
+      "tracks": {
+        "side": "tracks/fly_cruise.side.json"
+      },
+      "airborne": true,
+      "travel_speed": 0.0
+    },
+    {
+      "name": "fly_land",
+      "category": "action",
+      "description": "pitches upright, reaches for the ground, lands in a crouch and stands (authored)",
+      "source": "authored (OpenMontage)",
+      "license": "MIT: authored in this repository, not captured data",
+      "fps": 30,
+      "frames": 60,
+      "duration_seconds": 2.0,
+      "window_seconds": [
+        null,
+        null
+      ],
+      "in_place": true,
+      "loop_error": 2.5316,
+      "loopable": false,
+      "views": [
+        "side"
+      ],
+      "tracks": {
+        "side": "tracks/fly_land.side.json"
+      },
+      "airborne": true,
+      "travel_speed": 0.0
+    },
+    {
+      "name": "fly_takeoff",
+      "category": "action",
+      "description": "crouches, launches off the ground and pitches over into level flight (authored)",
+      "source": "authored (OpenMontage)",
+      "license": "MIT: authored in this repository, not captured data",
+      "fps": 30,
+      "frames": 60,
+      "duration_seconds": 2.0,
+      "window_seconds": [
+        null,
+        null
+      ],
+      "in_place": true,
+      "loop_error": 2.5316,
+      "loopable": false,
+      "views": [
+        "side"
+      ],
+      "tracks": {
+        "side": "tracks/fly_takeoff.side.json"
+      },
+      "airborne": true,
+      "travel_speed": 0.0
+    },
+    {
+      "name": "jump",
+      "category": "action",
+      "description": "high jump: crouch, take off, land (airborne)",
+      "source": "CMU 16_03",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 75,
+      "duration_seconds": 2.5,
+      "window_seconds": [
+        0.5,
+        3.0
+      ],
+      "in_place": true,
+      "loop_error": 0.0651,
+      "loopable": false,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/jump.side.json",
+        "front": "tracks/jump.front.json"
+      },
+      "airborne": true,
+      "travel_speed": -0.056
     },
     {
       "name": "knee_lift",
@@ -71,7 +201,35 @@
         "side": "tracks/knee_lift.side.json",
         "front": "tracks/knee_lift.front.json"
       },
-      "travel_speed": 0.084
+      "travel_speed": 0.083,
+      "airborne": false
+    },
+    {
+      "name": "lean",
+      "category": "gesture",
+      "description": "leans far forward to reach, then straightens",
+      "source": "CMU 15_06",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 90,
+      "duration_seconds": 3.0,
+      "window_seconds": [
+        12.2,
+        15.2
+      ],
+      "in_place": true,
+      "loop_error": 0.0466,
+      "loopable": true,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/lean.side.json",
+        "front": "tracks/lean.front.json"
+      },
+      "travel_speed": -0.008,
+      "airborne": false
     },
     {
       "name": "pull",
@@ -97,7 +255,8 @@
         "side": "tracks/pull.side.json",
         "front": "tracks/pull.front.json"
       },
-      "travel_speed": 0.053
+      "travel_speed": -0.035,
+      "airborne": false
     },
     {
       "name": "punch",
@@ -123,7 +282,35 @@
         "side": "tracks/punch.side.json",
         "front": "tracks/punch.front.json"
       },
-      "travel_speed": 0.052
+      "travel_speed": 0.05,
+      "airborne": false
+    },
+    {
+      "name": "slide",
+      "category": "locomotion",
+      "description": "slides forward in a low crouch with the feet gliding (closest CMU match to a slide)",
+      "source": "CMU 77_29",
+      "license": "CMU Graphics Lab Motion Capture Database: free for all uses (mocap.cs.cmu.edu)",
+      "fps": 30,
+      "frames": 75,
+      "duration_seconds": 2.5,
+      "window_seconds": [
+        14.0,
+        16.5
+      ],
+      "in_place": true,
+      "loop_error": 1.8008,
+      "loopable": false,
+      "views": [
+        "side",
+        "front"
+      ],
+      "tracks": {
+        "side": "tracks/slide.side.json",
+        "front": "tracks/slide.front.json"
+      },
+      "airborne": false,
+      "travel_speed": 0.699
     },
     {
       "name": "walk",
@@ -149,7 +336,8 @@
         "side": "tracks/walk.side.json",
         "front": "tracks/walk.front.json"
       },
-      "travel_speed": 1.433
+      "travel_speed": 1.433,
+      "airborne": false
     },
     {
       "name": "wave",
@@ -175,7 +363,8 @@
         "side": "tracks/wave.side.json",
         "front": "tracks/wave.front.json"
       },
-      "travel_speed": 0.012
+      "travel_speed": -0.003,
+      "airborne": false
     }
   ]
 }

@@ -151,7 +151,10 @@ def test_the_shipped_library_is_consistent_and_licensed():
     motions = mt.load_catalog()["motions"]
     assert {"walk", "wave"} <= {m["name"] for m in motions}
     for m in motions:
-        assert "free for all uses" in m["license"] and m["source"].startswith("CMU")
+        if m["source"].startswith("authored"):          # authored motions say so, with their own licence
+            assert m["license"].startswith("MIT") and "not captured" in m["license"]
+        else:
+            assert "free for all uses" in m["license"] and m["source"].startswith("CMU")
         for v in m["views"]:
             t = json.loads((mt.LIBRARY_DIR / m["tracks"][v]).read_text())
             head, hips = t["joints"]["head"], t["joints"]["hips"]
@@ -202,25 +205,56 @@ def test_the_player_import_is_allowed_in_atelier_projects():
     assert not pat.search(example), "the engine import must not trip the stock-reuse check"
 
 
-def test_travel_speed_measures_ground_travel_and_is_zero_on_the_spot(tmp_path):
-    """A clip whose hips move 5 units forward in 1 s vs one that stands still."""
+def test_travel_speed_is_signed_forward_positive_backward_negative_and_zero_on_the_spot(tmp_path):
+    """Hips moving 5 units in 1 s along the facing axis, against it, and not at all."""
     def build(travel):
         text = _synthetic_bvh(121, None).splitlines()
         i = text.index("MOTION") + 3
         for k in range(i, len(text)):
             v = text[k].split()
-            v[0] = str(travel * (k - i) / 120)       # Xposition of the root, 120 fps
+            v[2] = str(travel * (k - i) / 120)       # Zposition of the root, 120 fps: the synthetic skeleton faces +Z
             text[k] = " ".join(v)
         return "\n".join(text) + "\n"
-    moving, still = tmp_path / "moving.bvh", tmp_path / "still.bvh"
-    moving.write_text(build(5.0))
-    still.write_text(build(0.0))
+    paths = {}
+    for name, travel in (("fwd", 5.0), ("back", -5.0), ("still", 0.0)):
+        paths[name] = tmp_path / f"{name}.bvh"
+        paths[name].write_text(build(travel))
     leg = 8.0  # synthetic skeleton: hip-to-ankle is 4 + 4
-    assert mt.travel_speed(moving, start=0.0, end=1.0) == pytest.approx(5.0 / leg, abs=0.03)
-    assert mt.travel_speed(still, start=0.0, end=1.0) == pytest.approx(0.0, abs=0.01)
+    fwd, back = (mt.travel_speed(paths[n], start=0.0, end=1.0) for n in ("fwd", "back"))
+    assert abs(fwd) == pytest.approx(5.0 / leg, abs=0.03) and abs(back) == pytest.approx(5.0 / leg, abs=0.03)
+    assert fwd * back < 0                                                         # opposite signs for opposite travel
+    assert mt.travel_speed(paths["still"], start=0.0, end=1.0) == pytest.approx(0.0, abs=0.01)
 
 
 def test_every_shipped_motion_records_a_travel_speed():
     speeds = {m["name"]: m["travel_speed"] for m in mt.load_catalog()["motions"]}
-    assert all(isinstance(v, float) and v >= 0 for v in speeds.values())
+    assert all(isinstance(v, float) for v in speeds.values())
     assert 1.0 < speeds["walk"] < 2.0 and speeds["wave"] < 0.3     # walking travels about 1.4 leg lengths per second
+
+
+def test_airborne_flag_is_stored_staged_and_set_only_where_the_feet_leave_the_ground(tmp_path, bvh):
+    lib = tmp_path / "lib"
+    jump = mt.add_motion("hop", bvh, start=0.0, end=2.0, airborne=True, library=lib)
+    walk = mt.add_motion("stroll", bvh, start=0.0, end=2.0, library=lib)
+    assert jump["airborne"] is True and walk["airborne"] is False
+    mt.stage_tracks(["hop", "stroll"], tmp_path / "public", library=lib)
+    staged = json.loads((tmp_path / "public" / "tracks" / "catalog.json").read_text())
+    assert staged["hop"]["airborne"] is True and staged["stroll"]["airborne"] is False
+    shipped = {m["name"]: m for m in mt.load_catalog()["motions"]}
+    assert shipped["jump"]["airborne"] is True
+    assert {n for n, m in shipped.items() if m["airborne"]} == {"jump", "fly_takeoff", "fly_cruise", "fly_land"}
+
+
+def test_the_requested_motions_are_in_the_library_with_the_right_character():
+    shipped = {m["name"]: m for m in mt.load_catalog()["motions"]}
+    assert {"jump", "slide", "lean", "back_slide"} <= set(shipped)
+    assert shipped["back_slide"]["travel_speed"] < -0.5 and shipped["back_slide"]["loopable"]     # backward, and it loops
+    assert shipped["slide"]["travel_speed"] > 0.4                                                  # travels forward
+    # the jump really leaves the ground: the hips rise well above their starting height
+    t = json.loads((mt.LIBRARY_DIR / shipped["jump"]["tracks"]["side"]).read_text())
+    assert max(h[1] for h in t["joints"]["hips"]) > 0.3
+    # the lean really leans: the head gets far in front of the hips, much further than in an upright walk
+    def head_offset(name):
+        t = json.loads((mt.LIBRARY_DIR / shipped[name]["tracks"]["side"]).read_text())
+        return max(abs(h[0] - p[0]) for h, p in zip(t["joints"]["head"], t["joints"]["hips"]))
+    assert head_offset("lean") > 0.25 and head_offset("lean") > 3 * head_offset("walk")

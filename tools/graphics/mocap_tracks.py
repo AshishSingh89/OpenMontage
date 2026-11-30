@@ -93,10 +93,11 @@ def bvh_to_tracks(path: str | Path, *, start: float = 0.0, end: float | None = N
 
 
 def travel_speed(path: str | Path, *, start: float, end: float | None = None, fps: int = FPS) -> float:
-    """How fast the performer's hips travel across the ground in the clip window, in leg lengths per second.
+    """Signed speed of the performer's hips across the ground along their facing direction, in leg lengths per second.
 
-    The tracks are stored in place; a scene scrolls the ground at this speed (times the character's leg length in px)
-    so the feet do not skate. Near zero for motions that stay on the spot.
+    Positive = moving forward (in the `side` view: screen-right), negative = moving backward, near zero = on the spot.
+    The tracks are stored in place; a scene scrolls the ground by this speed (times the character's leg length in px),
+    in the opposite direction to the travel, so the feet do not skate.
     """
     joints, order, data, ft = parse_bvh(path)
     step = max(1, round(1.0 / (fps * ft)))
@@ -106,10 +107,12 @@ def travel_speed(path: str | Path, *, start: float, end: float | None = None, fp
         raise ValueError("clip window is empty")
     a, b = fk(joints, order, rows[0]), fk(joints, order, rows[-1])
     up = _unit(a["Neck"] - a["Hips"])
+    r = a["RightUpLeg"] - a["LeftUpLeg"]
+    r = _unit(r - (r @ up) * up)
+    facing = _unit(np.cross(up, r))
     leg = float(np.linalg.norm(a["RightLeg"] - a["RightUpLeg"]) + np.linalg.norm(a["RightFoot"] - a["RightLeg"]))
     d = b["Hips"] - a["Hips"]
-    d = d - (d @ up) * up
-    return round(float(np.linalg.norm(d)) / leg / ((len(rows) - 1) / fps), 3)
+    return round(float(d @ facing) / leg / ((len(rows) - 1) / fps), 3)
 
 
 def loop_error(tracks: dict[str, Any]) -> float:
@@ -155,10 +158,12 @@ def load_catalog(library: Path = LIBRARY_DIR) -> dict[str, Any]:
 
 def add_motion(name: str, bvh: str | Path, *, start: float = 0.0, end: float | None = None, views: tuple[str, ...] = VIEWS,
                category: str = "action", description: str = "", source: str = "", license: str = LICENSE_CMU,
-               loop: bool | None = None, loop_search: tuple[float, float] | None = None, library: Path = LIBRARY_DIR) -> dict[str, Any]:
+               loop: bool | None = None, loop_search: tuple[float, float] | None = None, airborne: bool = False,
+               library: Path = LIBRARY_DIR) -> dict[str, Any]:
     """Convert a BVH window into tracks for each view and register it in the catalog. Returns the catalog entry.
 
     `loop_search=(min_s, max_s)` first finds the best repeating window inside [start, end] (for cyclic motions).
+    `airborne=True` marks motions where the feet leave the ground (jumps): a player must not plant the feet each frame.
     """
     if loop_search:
         start, end = find_loop(bvh, start=start, end=end if end is not None else 1e9, min_seconds=loop_search[0], max_seconds=loop_search[1])
@@ -177,7 +182,7 @@ def add_motion(name: str, bvh: str | Path, *, start: float = 0.0, end: float | N
         "name": name, "category": category, "description": description or name, "source": source or Path(bvh).stem,
         "license": license, "fps": FPS, "frames": any_t["frames"], "duration_seconds": round(any_t["frames"] / FPS, 2),
         "window_seconds": [start, end], "in_place": True, "loop_error": err, "loopable": bool(loop if loop is not None else err < 0.06),
-        "views": list(views), "tracks": files,
+        "views": list(views), "tracks": files, "airborne": bool(airborne),
         "travel_speed": travel_speed(bvh, start=start, end=end),   # leg lengths per second across the ground (scroll the scene at this)
     }
     cat = load_catalog(library)
@@ -198,6 +203,40 @@ def remove_motion(name: str, library: Path = LIBRARY_DIR) -> bool:
     cat["motions"] = [m for m in cat["motions"] if m["name"] != name]
     _catalog_path(library).write_text(json.dumps(cat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return True
+
+
+def add_authored_motion(name: str, tracks_by_view: dict[str, dict[str, Any]], *, category: str = "action", description: str = "",
+                        source: str = "authored", license: str = "MIT: authored in this repository, not captured data",
+                        loop: bool | None = None, airborne: bool = False, library: Path = LIBRARY_DIR) -> dict[str, Any]:
+    """Register motions that were built from keyframes instead of captured (see tools/graphics/authored_motion.py).
+
+    The tracks must already be in the standard format. They are labelled with their real source and licence, and
+    travel_speed is 0 (authored motions stay on the spot; the scene decides how fast the world moves).
+    """
+    if not name.replace("_", "").isalnum():
+        raise ValueError("motion name must be letters, digits and underscores")
+    (library / "tracks").mkdir(parents=True, exist_ok=True)
+    files = {}
+    for v, t in tracks_by_view.items():
+        if v not in VIEWS or t.get("view") != v or set(t["joints"]) != set(STANDARD_JOINTS):
+            raise ValueError(f"tracks for view '{v}' are not in the standard format")
+        rel = f"tracks/{name}.{v}.json"
+        (library / rel).write_text(json.dumps(t, separators=(",", ":")), encoding="utf-8")
+        files[v] = rel
+    any_t = next(iter(tracks_by_view.values()))
+    err = loop_error(any_t)
+    entry = {
+        "name": name, "category": category, "description": description or name, "source": source, "license": license,
+        "fps": FPS, "frames": any_t["frames"], "duration_seconds": round(any_t["frames"] / FPS, 2),
+        "window_seconds": [None, None], "in_place": True, "loop_error": err,
+        "loopable": bool(loop if loop is not None else err < 0.06), "views": list(tracks_by_view), "tracks": files,
+        "airborne": bool(airborne), "travel_speed": 0.0,
+    }
+    cat = load_catalog(library)
+    cat["motions"] = [m for m in cat["motions"] if m["name"] != name] + [entry]
+    cat["motions"].sort(key=lambda m: m["name"])
+    _catalog_path(library).write_text(json.dumps(cat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return entry
 
 
 def validate_library(library: Path = LIBRARY_DIR) -> list[str]:
@@ -249,7 +288,7 @@ def stage_tracks(names: list[str], public_dir: str | Path, *, views: tuple[str, 
             shutil.copy2(library / rel, dest / Path(rel).name)
             staged.append(f"tracks/{Path(rel).name}")
         m = cat[n]
-        meta[n] = {k: m.get(k) for k in ("frames", "duration_seconds", "loopable", "travel_speed", "views")}
+        meta[n] = {k: m.get(k) for k in ("frames", "duration_seconds", "loopable", "travel_speed", "airborne", "views")}
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return staged
 
@@ -263,6 +302,7 @@ def _main(argv: list[str] | None = None) -> int:
     a.add_argument("--views", default=",".join(VIEWS)); a.add_argument("--category", default="action")
     a.add_argument("--description", default=""); a.add_argument("--source", default="")
     a.add_argument("--loop", choices=["yes", "no", "auto"], default="auto")
+    a.add_argument("--airborne", action="store_true", help="the feet leave the ground (jump): players must not plant the feet")
     a.add_argument("--loop-search", default="", help="MIN,MAX seconds: cut the best repeating window out of [start, end]")
     r = sub.add_parser("remove"); r.add_argument("name")
     sub.add_parser("list"); sub.add_parser("validate")
@@ -270,7 +310,7 @@ def _main(argv: list[str] | None = None) -> int:
     if args.cmd == "add":
         e = add_motion(args.name, args.bvh, start=args.start, end=args.end, views=tuple(args.views.split(",")), category=args.category,
                        description=args.description, source=args.source, loop=None if args.loop == "auto" else args.loop == "yes",
-                       loop_search=tuple(float(x) for x in args.loop_search.split(",")) if args.loop_search else None)
+                       loop_search=tuple(float(x) for x in args.loop_search.split(",")) if args.loop_search else None, airborne=args.airborne)
         print(f"added {e['name']}: {e['frames']} frames, views {e['views']}, loop_error {e['loop_error']}")
     elif args.cmd == "remove":
         print("removed" if remove_motion(args.name) else "no such motion")

@@ -96,7 +96,20 @@ Recommended metadata keys:
 
 > **Overlays callout.** Overlays (titles, subtitles, HUD, watermarks, framing graphics, lower-thirds, `hero_title`, `section_title`, `provider_chip`) are NOT part of the scene's foreground/midground/background depth axis. List them separately in scene metadata (`overlays: [...]`) with content and placement. Never describe an overlay as "in the foreground" — that confuses both downstream tools and any video-understanding model that re-analyzes the output.
 
-### 6. Quality Gate
+### 6. Visual Attention & Composition Guidance
+
+This is an additive planning layer over the existing scene plan. Preserve the five-aspect framework and all existing tool-path, overlay, framing, and approval requirements.
+
+For each scene:
+- Identify the **primary element** that should attract attention first, plus secondary elements that clarify or support it.
+- Identify narrative or informational beats that merit emphasis: introductions, key concepts, emotional changes, reveals, conflicts, comparisons, or turning points.
+- Specify the intended focal point and how the composition establishes visual hierarchy. Keep overlays separately recorded under `overlays:`.
+- Where useful, recommend a supported visual treatment: reframing, shot-size change, camera movement, character action/expression, a relevant insert, keyword/title emphasis, diagram/callout, or meaningful lighting/background change.
+- Provide visual variation opportunities that can support the Edit Director's attention-reset cadence. A scene may contain multiple attention beats; a scene cut is not required for each reset.
+
+Do not add elements or effects merely to create activity. Keep the composition readable and uncluttered. The active style playbook controls the aesthetic interpretation. If no additional treatment improves comprehension or storytelling, preserve the existing composition unchanged.
+
+### 7. Quality Gate
 
 - every scene has a clear timing intent,
 - the 5-aspect checklist is satisfied for the scene's `animation_mode` (with explicit N/A where appropriate),

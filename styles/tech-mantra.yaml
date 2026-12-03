@@ -1,0 +1,94 @@
+identity:
+  name: "Tech Mantra"
+  category: motion-graphics
+  mood: intelligent, energetic, modern, clear, confident
+  pace: fast
+  best_for: "Technology explainers, AI concepts, mathematics, finance explainers, product and engineering education"
+
+visual_language:
+  color_palette:
+    primary: ["#172554", "#2563EB"]
+    accent: ["#22D3EE", "#F59E0B", "#A78BFA"]
+    background: "#080F1E"
+    text: "#F8FAFC"
+    muted: "#94A3B8"
+  composition: "Information-led layouts with a dominant focal message, structured supporting diagrams, strong alignment, clear hierarchy, and generous spacing"
+  texture: "Clean digital surfaces, subtle gradients, crisp vector shapes, restrained depth and soft shadows"
+
+typography:
+  headings:
+    font: "Inter"
+    weight: 800
+    tracking: "-0.02em"
+  body:
+    font: "Inter"
+    weight: 400
+    line_height: 1.5
+  code:
+    font: "JetBrains Mono"
+    weight: 500
+  stat_card:
+    font: "Inter"
+    weight: 800
+    size_multiplier: 3
+  scale_system: "major_third"
+  weight_matrix:
+    title: 800
+    heading: 700
+    body: 400
+    caption: 500
+
+motion:
+  transitions: [cut, fade, slide-left, scale, transform]
+  animation_style: "Snappy, precise, responsive easing; concise kinetic typography, purposeful zooms, diagram builds, and crisp transitions without excessive bounce"
+  pacing_rules:
+    min_scene_hold_seconds: 2
+    max_scene_hold_seconds: 7
+    text_card_hold_seconds: 2.5
+    stat_card_hold_seconds: 2.5
+    transition_duration_seconds: 0.3
+  entrance: "Quick fade/slide or scale-in with clean easing"
+  exit: "Fast fade, directional slide, or transform matched to the next information beat"
+
+audio:
+  voice_style: "Clear, conversational, authoritative explainer delivery with emphasis on key terms and numerical values"
+  music_mood: "Modern electronic, light pulse, focused and unobtrusive"
+  music_volume: 0.08
+  sfx_style: "Subtle clicks, ticks, short whooshes, and restrained impact accents synchronized to visual events"
+
+asset_generation:
+  image_prompt_prefix: "Modern premium technology explainer motion graphic, clean vector illustration, crisp geometry, high contrast, dark navy canvas, cyan and blue accents, "
+  image_negative_prompt: "clutter, tiny unreadable text, excessive gradients, photorealistic stock-photo collage, random decorative elements, watermark"
+  diagram_style: "Structured vector diagrams, consistent node shapes, clear directional flow, concise labels, restrained shadows"
+  consistency_anchors:
+    - "Keep one dominant message or focal element per visual beat"
+    - "Use consistent iconography, line weights, spacing, and diagram grammar"
+    - "Use cyan or blue for key concepts and amber sparingly for warnings or important values"
+    - "Ensure charts and diagrams remain readable at mobile video size"
+    - "Use motion to explain relationships, sequence, scale, and change"
+
+overlays:
+  key_term:
+    bg: "rgba(37, 99, 235, 0.22)"
+    text: "#BAE6FD"
+    radius: 6
+    highlight: "#22D3EE"
+  stat_card:
+    bg: "rgba(15, 23, 42, 0.92)"
+    border: "#2563EB"
+    text: "#F8FAFC"
+    radius: 12
+    accent: "#22D3EE"
+  code_block:
+    bg: "#111827"
+    text: "#E5E7EB"
+    highlight: "#F59E0B"
+
+quality_rules:
+  - "Interpret the shared 5–6-second attention-reset requirement with noticeable but purposeful information changes"
+  - "Use kinetic typography selectively for key words, numbers, formulas, and short phrases; never animate whole paragraphs by default"
+  - "Prefer diagrams, callouts, comparisons, progressive reveals, and data highlights when they improve understanding"
+  - "Vary reset techniques; do not repeat the same zoom or text-pop pattern consecutively"
+  - "Keep every animation synchronized with narration or the information beat it explains"
+  - "Maintain strong contrast and mobile readability; avoid overcrowding the frame"
+  - "Do not add motion that competes with complex equations, charts, or important spoken explanations"

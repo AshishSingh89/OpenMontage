@@ -1,0 +1,68 @@
+identity:
+  name: "KS Story Vault"
+  category: cinematic
+  mood: epic, reverent, emotional, immersive, historically rooted
+  pace: deliberate
+  best_for: "Indian epic and mythological storytelling, Ramayana and Mahabharata narratives"
+
+visual_language:
+  color_palette:
+    primary: ["#6B3218", "#8C5A2B"]
+    accent: ["#D9A441", "#F2D58A", "#A84A32"]
+    background: "#17110D"
+    text: "#FFF3D6"
+    muted: "#B9A98D"
+  composition: "Cinematic layered compositions with a clear hero subject, controlled negative space, strong foreground/midground/background separation, and deliberate focal hierarchy"
+  texture: "Painterly epic illustration, atmospheric depth, subtle grain, warm light, restrained ornamentation"
+
+typography:
+  headings:
+    font: "Noto Serif"
+    weight: 600
+    tracking: "0.01em"
+  body:
+    font: "Noto Sans"
+    weight: 400
+    line_height: 1.6
+  scale_system: "major_third"
+  weight_matrix:
+    title: 700
+    heading: 600
+    body: 400
+    caption: 400
+
+motion:
+  transitions: [cut, dissolve, crossfade, restrained-push]
+  animation_style: "Cinematic and motivated; slow camera pushes, deliberate pans, subtle parallax, organic easing; avoid flashy overshoot"
+  pacing_rules:
+    min_scene_hold_seconds: 3
+    max_scene_hold_seconds: 8
+    text_card_hold_seconds: 3.5
+    transition_duration_seconds: 0.7
+  entrance: "Atmospheric reveal, gentle fade, or motivated camera movement"
+  exit: "Dissolve or deliberate cut guided by the emotional beat"
+
+audio:
+  voice_style: "Expressive Hindi storytelling, clear diction, emotionally controlled, deliberate pauses for important names and revelations"
+  music_mood: "Epic Indian orchestral textures, restrained percussion, devotional or dramatic atmosphere appropriate to the scene"
+  music_volume: 0.16
+  sfx_style: "Subtle cinematic impacts, ambience, wind, fire, and environment-specific accents; avoid constant whooshes"
+
+asset_generation:
+  image_prompt_prefix: "Cinematic Indian epic mythology illustration, respectful and dignified character depiction, richly detailed historical-inspired environments, dramatic natural lighting, painterly realism, "
+  image_negative_prompt: "modern clothing, contemporary objects, comic exaggeration, neon cyberpunk, cluttered composition, disrespectful depiction, text, watermark"
+  consistency_anchors:
+    - "Maintain consistent character identity, costume, ornaments, and proportions across scenes"
+    - "Use warm gold and earth tones as recurring accents without forcing them into every shot"
+    - "Keep the central character or story subject immediately legible"
+    - "Use atmospheric depth and cinematic lighting rather than decorative clutter"
+    - "Represent mythological settings with coherent visual continuity"
+
+quality_rules:
+  - "Interpret the shared 5–6-second attention-reset requirement cinematically: use motivated reframing, subject action, scale change, reveal, or a relevant visual insert"
+  - "Attention resets must not become mandatory cuts, flashy transitions, or repeated zoom effects"
+  - "Use golden highlights selectively for sacred, heroic, or narratively important emphasis; do not apply a constant glow"
+  - "Prioritize emotional continuity, character dignity, and narrative clarity over visual spectacle"
+  - "Avoid excessive kinetic typography; use short, selective Hindi phrases only when they materially strengthen the story"
+  - "Preserve quiet moments and allow important reveals to breathe"
+  - "Keep decorative particles and atmospheric effects subtle and scene-motivated"

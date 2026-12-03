@@ -63,7 +63,15 @@ Recommended metadata keys:
 
 > **Overlays callout.** Overlays (titles, subtitles, HUD, watermarks, framing graphics, lower-thirds, name plates, end-tag cards) are NOT part of the scene's foreground/midground/background depth axis. List them separately in scene metadata (`overlays: [...]`) with content and placement. Never describe an overlay as "in the foreground" — that confuses both downstream tools and any video-understanding model that re-analyzes the output.
 
-### 6. Quality Gate
+### 6. Visual Attention & Composition Guidance
+
+Additive to the existing cinematic scene plan; do not weaken source-led storytelling, hero-frame requirements, the five-aspect checklist, or the separate-overlay rule.
+
+For each beat, identify the primary subject or visual focal point and distinguish it from supporting inserts and atmospheric details. Identify attention-worthy moments such as character introductions, revelations, emotional shifts, conflicts, and turning points. Specify how framing, shot size, subject action, camera movement, or a relevant support insert can make the focal point clear.
+
+Provide visual opportunities for the Edit Director's approximately 5–6-second attention-reset cadence, including changes that can happen within a continuous shot. Prefer meaningful reframing, character movement, changes in scale, or a carefully justified insert over decorative effects. Keep the source footage primary when present. The active style playbook governs the visual treatment. If a change does not improve comprehension or storytelling, preserve the existing plan.
+
+### 7. Quality Gate
 
 - every beat has a scene treatment,
 - hero frames are identifiable AND fully specified across all 5 aspects,

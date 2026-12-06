@@ -116,3 +116,6 @@ pytest-of-*/
 
 # GFPGAN/facexlib download face-detection weights to ./gfpgan/weights at runtime
 gfpgan/
+
+# Downloaded mocap clips (large, re-fetchable from CMU; the motion_library keeps the derived tracks)
+ink-theater/mocap/bvh/

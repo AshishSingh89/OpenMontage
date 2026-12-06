@@ -1,0 +1,2505 @@
+{
+ "meta": {
+  "title": "Kurukshetra, Day 1",
+  "width": 180,
+  "height": 320,
+  "fps": 30,
+  "duration": 146,
+  "k": 2,
+  "soldiers": [
+   1530900,
+   2405700
+  ],
+  "fell": [
+   10000,
+   5000
+  ],
+  "fadeIn": 1.0,
+  "fadeOut": 1.5,
+  "dim": [
+   126,
+   8,
+   140,
+   4
+  ],
+  "embersFrom": 24
+ },
+ "armies": [
+  {
+   "id": "pandavas",
+   "name": "PANDAVAS",
+   "c": [
+    240,
+    205,
+    90
+   ],
+   "hi": [
+    255,
+    245,
+    190
+   ],
+   "side": "bottom"
+  },
+  {
+   "id": "kauravas",
+   "name": "KAURAVAS",
+   "c": [
+    208,
+    56,
+    70
+   ],
+   "hi": [
+    255,
+    170,
+    160
+   ],
+   "side": "top"
+  }
+ ],
+ "tiers": {
+  "regular": {
+   "shape": "pixel",
+   "size": 1.2
+  },
+  "super": {
+   "shape": "chariot",
+   "glow": 9,
+   "label": {
+    "from": 6.5,
+    "fade": 0.6
+   }
+  },
+  "prime": {
+   "shape": "disc",
+   "r": 2.3,
+   "glow": 6,
+   "label": {
+    "from": 6.5,
+    "fade": 0.6
+   }
+  },
+  "minor": {
+   "shape": "disc",
+   "r": 1.7,
+   "glow": 4.5,
+   "label": {
+    "from": 6.5,
+    "to": 21,
+    "fade": 0.6
+   }
+  }
+ },
+ "layout": {
+  "x0": 10,
+  "x1": 172,
+  "y0": 16,
+  "y1": 310,
+  "spacing": 2,
+  "heroClear": 4.6
+ },
+ "formations": [
+  {
+   "army": 0,
+   "name": "VAJRA VYUHA",
+   "shape": {
+    "type": "polygon",
+    "points": [
+     [
+      90.0,
+      201.4
+     ],
+     [
+      125.6,
+      232.2
+     ],
+     [
+      104.4,
+      232.2
+     ],
+     [
+      104.4,
+      265.8
+     ],
+     [
+      125.6,
+      265.8
+     ],
+     [
+      90.0,
+      296.6
+     ],
+     [
+      54.4,
+      265.8
+     ],
+     [
+      75.6,
+      265.8
+     ],
+     [
+      75.6,
+      232.2
+     ],
+     [
+      54.4,
+      232.2
+     ]
+    ]
+   }
+  },
+  {
+   "army": 1,
+   "name": "SARVATOMUKHI VYUHA",
+   "shape": {
+    "type": "disc",
+    "center": [
+     90,
+     84
+    ],
+    "radius": 51,
+    "rings": [
+     {
+      "r": 17,
+      "gap": 1.1
+     },
+     {
+      "r": 34,
+      "gap": 1.1
+     }
+    ]
+   }
+  }
+ ],
+ "motion": {
+  "deploy": {
+   "t0": 1,
+   "dur": 3.5,
+   "from": [
+    350,
+    -30
+   ]
+  },
+  "advance": {
+   "t0": 26,
+   "dur": 3,
+   "dy": [
+    -26,
+    14
+   ]
+  },
+  "retreat": {
+   "t0": 126,
+   "dur": 4,
+   "frac": 1.15
+  }
+ },
+ "heroes": [
+  {
+   "id": "arjuna",
+   "name": "ARJUNA",
+   "army": 0,
+   "x": 90,
+   "y": 264.2,
+   "col": [
+    120,
+    200,
+    255
+   ],
+   "tier": "super",
+   "companion": {
+    "name": "KRISHNA",
+    "col": [
+     70,
+     120,
+     235
+    ]
+   }
+  },
+  {
+   "id": "abhimanyu",
+   "name": "ABHIMANYU",
+   "army": 0,
+   "x": 78.8,
+   "y": 240.2,
+   "col": [
+    90,
+    150,
+    255
+   ],
+   "tier": "prime"
+  },
+  {
+   "id": "bhima",
+   "name": "BHIMA",
+   "army": 0,
+   "x": 90,
+   "y": 216.2,
+   "col": [
+    255,
+    150,
+    60
+   ],
+   "tier": "super"
+  },
+  {
+   "id": "shweta",
+   "name": "SHWETA",
+   "army": 0,
+   "x": 107.6,
+   "y": 277,
+   "col": [
+    255,
+    255,
+    255
+   ],
+   "tier": "prime"
+  },
+  {
+   "id": "uttara",
+   "name": "UTTARA",
+   "army": 0,
+   "x": 72.4,
+   "y": 277,
+   "col": [
+    160,
+    255,
+    190
+   ],
+   "tier": "prime"
+  },
+  {
+   "id": "yudhishthira",
+   "name": "YUDHISHTHIRA",
+   "army": 0,
+   "x": 90,
+   "y": 253,
+   "col": [
+    255,
+    255,
+    200
+   ],
+   "tier": "super",
+   "lone": true
+  },
+  {
+   "id": "bhishma",
+   "name": "BHISHMA",
+   "army": 1,
+   "x": 90,
+   "y": 129.9,
+   "col": [
+    235,
+    235,
+    255
+   ],
+   "tier": "super"
+  },
+  {
+   "id": "duryodhana",
+   "name": "DURYODHANA",
+   "army": 1,
+   "x": 90,
+   "y": 84,
+   "col": [
+    255,
+    90,
+    90
+   ],
+   "tier": "super"
+  },
+  {
+   "id": "shalya",
+   "name": "SHALYA",
+   "army": 1,
+   "x": 50.9,
+   "y": 95.9,
+   "col": [
+    255,
+    120,
+    200
+   ],
+   "tier": "prime"
+  },
+  {
+   "id": "drona",
+   "name": "DRONA",
+   "army": 1,
+   "x": 90,
+   "y": 39.800000000000004,
+   "col": [
+    255,
+    200,
+    120
+   ],
+   "tier": "super",
+   "lone": true
+  },
+  {
+   "id": "dhrishtadyumna",
+   "name": "DHRISHTADYUMNA",
+   "army": 0,
+   "x": 90,
+   "y": 230.6,
+   "col": [
+    255,
+    130,
+    130
+   ],
+   "tier": "prime"
+  },
+  {
+   "id": "satyaki",
+   "name": "SATYAKI",
+   "army": 0,
+   "x": 101.2,
+   "y": 248.2,
+   "col": [
+    255,
+    235,
+    110
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "shikhandi",
+   "name": "SHIKHANDI",
+   "army": 0,
+   "x": 90,
+   "y": 241.8,
+   "col": [
+    255,
+    130,
+    255
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "virata",
+   "name": "VIRATA",
+   "army": 0,
+   "x": 99.6,
+   "y": 288.2,
+   "col": [
+    90,
+    230,
+    170
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "drupada",
+   "name": "DRUPADA",
+   "army": 0,
+   "x": 80.4,
+   "y": 288.2,
+   "col": [
+    190,
+    150,
+    255
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "ashwatthama",
+   "name": "ASHWATTHAMA",
+   "army": 1,
+   "x": 69.6,
+   "y": 123.1,
+   "col": [
+    255,
+    170,
+    70
+   ],
+   "tier": "super"
+  },
+  {
+   "id": "kripa",
+   "name": "KRIPA",
+   "army": 1,
+   "x": 69.6,
+   "y": 107.8,
+   "col": [
+    190,
+    235,
+    140
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "shakuni",
+   "name": "SHAKUNI",
+   "army": 1,
+   "x": 56,
+   "y": 72.1,
+   "col": [
+    200,
+    140,
+    255
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "jayadratha",
+   "name": "JAYADRATHA",
+   "army": 1,
+   "x": 127.4,
+   "y": 95.9,
+   "col": [
+    120,
+    220,
+    220
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "dushasana",
+   "name": "DUSHASANA",
+   "army": 1,
+   "x": 108.7,
+   "y": 99.3,
+   "col": [
+    255,
+    140,
+    60
+   ],
+   "tier": "minor"
+  },
+  {
+   "id": "karna",
+   "name": "KARNA",
+   "army": 1,
+   "x": 124,
+   "y": 55.1,
+   "col": [
+    200,
+    200,
+    210
+   ],
+   "tier": "super",
+   "sits": true
+  }
+ ],
+ "paths": {
+  "yudhishthira": {
+   "t0": 9,
+   "keys": [
+    [
+     14,
+     90,
+     136
+    ],
+    [
+     17,
+     90,
+     136
+    ],
+    [
+     22,
+     null
+    ]
+   ]
+  },
+  "bhima": {
+   "t0": 44,
+   "keys": [
+    [
+     51,
+     104,
+     172
+    ],
+    [
+     64,
+     104,
+     172
+    ],
+    [
+     70,
+     null
+    ]
+   ]
+  },
+  "duryodhana": {
+   "t0": 46,
+   "keys": [
+    [
+     52,
+     112,
+     138
+    ],
+    [
+     64,
+     112,
+     138
+    ],
+    [
+     70,
+     null
+    ]
+   ]
+  },
+  "satyaki": {
+   "t0": 45,
+   "keys": [
+    [
+     52,
+     92,
+     166
+    ],
+    [
+     64,
+     92,
+     166
+    ],
+    [
+     70,
+     null
+    ]
+   ]
+  },
+  "dushasana": {
+   "t0": 47,
+   "keys": [
+    [
+     53,
+     130,
+     138
+    ],
+    [
+     64,
+     130,
+     138
+    ],
+    [
+     70,
+     null
+    ]
+   ]
+  },
+  "abhimanyu": {
+   "t0": 69,
+   "keys": [
+    [
+     74,
+     92,
+     160
+    ],
+    [
+     85,
+     92,
+     160
+    ],
+    [
+     91,
+     null
+    ]
+   ]
+  },
+  "ashwatthama": {
+   "t0": 70,
+   "keys": [
+    [
+     75,
+     112,
+     128
+    ],
+    [
+     85,
+     112,
+     128
+    ],
+    [
+     91,
+     null
+    ]
+   ]
+  },
+  "kripa": {
+   "t0": 70,
+   "keys": [
+    [
+     75,
+     74,
+     128
+    ],
+    [
+     85,
+     74,
+     128
+    ],
+    [
+     91,
+     null
+    ]
+   ]
+  },
+  "uttara": {
+   "t0": 86,
+   "keys": [
+    [
+     91,
+     54,
+     152
+    ],
+    [
+     103,
+     54,
+     152
+    ],
+    [
+     110,
+     null
+    ]
+   ]
+  },
+  "shalya": {
+   "t0": 88,
+   "keys": [
+    [
+     92,
+     52,
+     122
+    ],
+    [
+     106,
+     52,
+     122
+    ],
+    [
+     112,
+     null
+    ]
+   ]
+  },
+  "shakuni": {
+   "t0": 89,
+   "keys": [
+    [
+     93,
+     34,
+     116
+    ],
+    [
+     106,
+     34,
+     116
+    ],
+    [
+     112,
+     null
+    ]
+   ]
+  },
+  "virata": {
+   "t0": 90,
+   "keys": [
+    [
+     96,
+     66,
+     152
+    ],
+    [
+     103,
+     66,
+     152
+    ],
+    [
+     112,
+     null
+    ]
+   ]
+  },
+  "shweta": {
+   "t0": 105,
+   "keys": [
+    [
+     112,
+     90,
+     158
+    ],
+    [
+     124,
+     90,
+     158
+    ]
+   ]
+  }
+ },
+ "clashes": [
+  {
+   "A": [
+    "bhima",
+    "satyaki"
+   ],
+   "B": [
+    "duryodhana",
+    "dushasana"
+   ],
+   "ha": "bhima",
+   "hb": "duryodhana",
+   "t0": 51,
+   "t1": 66
+  },
+  {
+   "A": [
+    "abhimanyu"
+   ],
+   "B": [
+    "bhishma",
+    "ashwatthama",
+    "kripa"
+   ],
+   "ha": "abhimanyu",
+   "hb": "bhishma",
+   "t0": 74,
+   "t1": 88
+  },
+  {
+   "A": [
+    "uttara",
+    "virata"
+   ],
+   "B": [
+    "shalya",
+    "shakuni"
+   ],
+   "ha": "uttara",
+   "hb": "shalya",
+   "t0": 92,
+   "t1": 108
+  },
+  {
+   "A": [
+    "shweta"
+   ],
+   "B": [
+    "bhishma"
+   ],
+   "ha": "shweta",
+   "hb": "bhishma",
+   "t0": 110,
+   "t1": 126
+  }
+ ],
+ "fights": [
+  {
+   "type": "volley",
+   "t0": 34.0,
+   "t1": 34.9,
+   "src": 1,
+   "dst": 0,
+   "n": 62
+  },
+  {
+   "type": "volley",
+   "t0": 35.4,
+   "t1": 36.3,
+   "src": 0,
+   "dst": 1,
+   "n": 34
+  },
+  {
+   "type": "volley",
+   "t0": 36.8,
+   "t1": 37.699999999999996,
+   "src": 1,
+   "dst": 0,
+   "n": 62
+  },
+  {
+   "type": "volley",
+   "t0": 38.2,
+   "t1": 39.099999999999994,
+   "src": 0,
+   "dst": 1,
+   "n": 34
+  },
+  {
+   "type": "volley",
+   "t0": 39.6,
+   "t1": 40.5,
+   "src": 1,
+   "dst": 0,
+   "n": 62
+  },
+  {
+   "type": "volley",
+   "t0": 41.0,
+   "t1": 41.9,
+   "src": 0,
+   "dst": 1,
+   "n": 34
+  },
+  {
+   "type": "volley",
+   "t0": 42.4,
+   "t1": 43.3,
+   "src": 1,
+   "dst": 0,
+   "n": 62
+  },
+  {
+   "type": "volley",
+   "t0": 43.8,
+   "t1": 44.699999999999996,
+   "src": 0,
+   "dst": 1,
+   "n": 34
+  },
+  {
+   "type": "volley",
+   "t0": 45,
+   "t1": 56,
+   "src": "bhima",
+   "dst": "duryodhana",
+   "n": 70
+  },
+  {
+   "type": "volley",
+   "t0": 46,
+   "t1": 56,
+   "src": "duryodhana",
+   "dst": "bhima",
+   "n": 55
+  },
+  {
+   "type": "melee",
+   "t0": 53,
+   "t1": 66,
+   "a": "bhima",
+   "b": "duryodhana",
+   "rate": 14,
+   "dust": true
+  },
+  {
+   "type": "volley",
+   "t0": 70,
+   "t1": 79,
+   "src": "abhimanyu",
+   "dst": "bhishma",
+   "n": 36
+  },
+  {
+   "type": "volley",
+   "t0": 71,
+   "t1": 79,
+   "src": "bhishma",
+   "dst": "abhimanyu",
+   "n": 66
+  },
+  {
+   "type": "melee",
+   "t0": 76,
+   "t1": 86,
+   "a": "abhimanyu",
+   "b": "bhishma",
+   "rate": 10,
+   "dust": true
+  },
+  {
+   "type": "volley",
+   "t0": 88,
+   "t1": 97,
+   "src": "uttara",
+   "dst": "shalya",
+   "n": 34
+  },
+  {
+   "type": "volley",
+   "t0": 89,
+   "t1": 97,
+   "src": "shalya",
+   "dst": "uttara",
+   "n": 72
+  },
+  {
+   "type": "melee",
+   "t0": 95,
+   "t1": 106,
+   "a": "uttara",
+   "b": "shalya",
+   "rate": 10,
+   "dust": true
+  },
+  {
+   "type": "volley",
+   "t0": 106,
+   "t1": 115,
+   "src": "shweta",
+   "dst": "bhishma",
+   "n": 40
+  },
+  {
+   "type": "volley",
+   "t0": 107,
+   "t1": 115,
+   "src": "bhishma",
+   "dst": "shweta",
+   "n": 84
+  },
+  {
+   "type": "melee",
+   "t0": 109,
+   "t1": 124,
+   "a": "shweta",
+   "b": "bhishma",
+   "rate": 18,
+   "dust": true
+  },
+  {
+   "type": "lane",
+   "hero": "shweta",
+   "t0": 109,
+   "t1": 115,
+   "step": 0.07,
+   "offset": -4,
+   "radius": 7,
+   "max": 2,
+   "victimArmy": 1
+  },
+  {
+   "type": "volley",
+   "t0": 46,
+   "t1": 56,
+   "src": "satyaki",
+   "dst": "duryodhana",
+   "n": 30
+  },
+  {
+   "type": "volley",
+   "t0": 48,
+   "t1": 57,
+   "src": "dushasana",
+   "dst": "bhima",
+   "n": 30
+  },
+  {
+   "type": "volley",
+   "t0": 72,
+   "t1": 80,
+   "src": "ashwatthama",
+   "dst": "abhimanyu",
+   "n": 26
+  },
+  {
+   "type": "volley",
+   "t0": 72,
+   "t1": 80,
+   "src": "kripa",
+   "dst": "abhimanyu",
+   "n": 20
+  },
+  {
+   "type": "volley",
+   "t0": 96,
+   "t1": 104,
+   "src": "virata",
+   "dst": "shalya",
+   "n": 30
+  },
+  {
+   "type": "volley",
+   "t0": 96,
+   "t1": 104,
+   "src": "shakuni",
+   "dst": "uttara",
+   "n": 22
+  }
+ ],
+ "duels": {
+  "specs": [
+   {
+    "a": "bhima",
+    "b": "duryodhana",
+    "t0": 55,
+    "t1": 64.5,
+    "title": "BHIMA  vs  DURYODHANA",
+    "storm": true,
+    "beats": [
+     {
+      "who": "A",
+      "t": 1.4,
+      "kind": "deflect",
+      "style": "wind"
+     },
+     {
+      "who": "B",
+      "t": 2.2,
+      "kind": "miss",
+      "style": "fire",
+      "dodge": "leap"
+     },
+     {
+      "who": "A",
+      "t": 2.9,
+      "kind": "deflect",
+      "style": "wind"
+     },
+     {
+      "who": "B",
+      "t": 4,
+      "kind": "boulder"
+     },
+     {
+      "who": "A",
+      "t": 6.3,
+      "kind": "hit",
+      "shatter": true,
+      "big": true,
+      "style": "wind",
+      "charge": 0.8,
+      "col": [
+       255,
+       224,
+       130
+      ],
+      "speed": 90
+     }
+    ]
+   },
+   {
+    "a": "abhimanyu",
+    "b": "bhishma",
+    "t0": 76,
+    "t1": 85.5,
+    "title": "ABHIMANYU  vs  BHISHMA",
+    "flag": true,
+    "beats": [
+     {
+      "who": "A",
+      "t": 1.6,
+      "kind": "deflect",
+      "style": "triple"
+     },
+     {
+      "who": "B",
+      "t": 2.8,
+      "kind": "miss",
+      "style": "holy",
+      "dodge": "slide"
+     },
+     {
+      "who": "A",
+      "t": 3.8,
+      "kind": "deflect",
+      "style": "triple"
+     },
+     {
+      "who": "A",
+      "t": 5.4,
+      "kind": "flag",
+      "style": "ring"
+     },
+     {
+      "who": "B",
+      "t": 7,
+      "kind": "miss",
+      "style": "holy",
+      "dodge": "leap"
+     }
+    ]
+   },
+   {
+    "a": "uttara",
+    "b": "shalya",
+    "t0": 94,
+    "t1": 103.5,
+    "title": "UTTARA  vs  SHALYA",
+    "beats": [
+     {
+      "who": "A",
+      "t": 1.6,
+      "kind": "deflect",
+      "style": "rain"
+     },
+     {
+      "who": "B",
+      "t": 2.8,
+      "kind": "miss",
+      "style": "spear",
+      "dodge": "duck"
+     },
+     {
+      "who": "A",
+      "t": 4,
+      "kind": "deflect",
+      "style": "rain"
+     },
+     {
+      "who": "B",
+      "t": 6,
+      "kind": "hit",
+      "big": true,
+      "ko": true,
+      "style": "spear",
+      "charge": 0.9,
+      "col": [
+       255,
+       140,
+       220
+      ],
+      "speed": 52
+     }
+    ]
+   },
+   {
+    "a": "shweta",
+    "b": "bhishma",
+    "t0": 115,
+    "t1": 124.5,
+    "title": "SHWETA  vs  BHISHMA",
+    "beats": [
+     {
+      "who": "A",
+      "t": 1.6,
+      "kind": "deflect",
+      "style": "lightning"
+     },
+     {
+      "who": "B",
+      "t": 2.8,
+      "kind": "miss",
+      "style": "holy",
+      "dodge": "leap"
+     },
+     {
+      "who": "A",
+      "t": 3.5,
+      "kind": "deflect",
+      "style": "lightning"
+     },
+     {
+      "who": "A",
+      "t": 3.9,
+      "kind": "deflect",
+      "style": "lightning"
+     },
+     {
+      "who": "B",
+      "t": 5.6,
+      "kind": "hit",
+      "big": true,
+      "ko": true,
+      "style": "brahma",
+      "charge": 0.8,
+      "col": [
+       235,
+       240,
+       255
+      ],
+      "speed": 52
+     }
+    ]
+   }
+  ],
+  "looks": {
+   "bhima": {
+    "skin": [
+     150,
+     98,
+     64
+    ],
+    "cloth": [
+     255,
+     150,
+     50
+    ],
+    "trim": [
+     230,
+     190,
+     70
+    ],
+    "sash": [
+     200,
+     60,
+     30
+    ],
+    "shawl": [
+     255,
+     200,
+     90
+    ],
+    "hair": [
+     20,
+     12,
+     12
+    ],
+    "bow": [
+     150,
+     100,
+     50
+    ],
+    "crown": [
+     150,
+     100,
+     40
+    ],
+    "gem": [
+     255,
+     120,
+     60
+    ]
+   },
+   "duryodhana": {
+    "skin": [
+     196,
+     140,
+     98
+    ],
+    "cloth": [
+     150,
+     28,
+     40
+    ],
+    "trim": [
+     240,
+     200,
+     80
+    ],
+    "sash": [
+     90,
+     16,
+     28
+    ],
+    "shawl": [
+     200,
+     60,
+     70
+    ],
+    "hair": [
+     20,
+     14,
+     16
+    ],
+    "bow": [
+     140,
+     40,
+     50
+    ],
+    "crown": [
+     240,
+     190,
+     60
+    ],
+    "gem": [
+     255,
+     70,
+     70
+    ]
+   },
+   "abhimanyu": {
+    "skin": [
+     172,
+     112,
+     74
+    ],
+    "cloth": [
+     238,
+     232,
+     214
+    ],
+    "trim": [
+     226,
+     176,
+     60
+    ],
+    "sash": [
+     214,
+     140,
+     30
+    ],
+    "shawl": [
+     60,
+     110,
+     200
+    ],
+    "hair": [
+     26,
+     18,
+     20
+    ],
+    "bow": [
+     200,
+     150,
+     50
+    ],
+    "crown": [
+     240,
+     190,
+     60
+    ],
+    "gem": [
+     210,
+     40,
+     50
+    ]
+   },
+   "bhishma": {
+    "skin": [
+     186,
+     130,
+     92
+    ],
+    "cloth": [
+     234,
+     234,
+     246
+    ],
+    "trim": [
+     220,
+     190,
+     110
+    ],
+    "sash": [
+     215,
+     215,
+     235
+    ],
+    "shawl": [
+     190,
+     205,
+     240
+    ],
+    "hair": [
+     238,
+     238,
+     244
+    ],
+    "bow": [
+     235,
+     235,
+     255
+    ],
+    "crown": [
+     200,
+     200,
+     225
+    ],
+    "gem": [
+     150,
+     200,
+     255
+    ]
+   },
+   "uttara": {
+    "skin": [
+     190,
+     134,
+     92
+    ],
+    "cloth": [
+     200,
+     235,
+     205
+    ],
+    "trim": [
+     226,
+     176,
+     60
+    ],
+    "sash": [
+     90,
+     170,
+     110
+    ],
+    "shawl": [
+     120,
+     210,
+     150
+    ],
+    "hair": [
+     22,
+     16,
+     16
+    ],
+    "bow": [
+     120,
+     190,
+     130
+    ],
+    "crown": [
+     210,
+     230,
+     150
+    ],
+    "gem": [
+     120,
+     240,
+     170
+    ]
+   },
+   "shalya": {
+    "skin": [
+     190,
+     130,
+     92
+    ],
+    "cloth": [
+     120,
+     50,
+     130
+    ],
+    "trim": [
+     240,
+     200,
+     100
+    ],
+    "sash": [
+     230,
+     110,
+     190
+    ],
+    "shawl": [
+     255,
+     130,
+     210
+    ],
+    "hair": [
+     30,
+     20,
+     26
+    ],
+    "bow": [
+     200,
+     90,
+     170
+    ],
+    "crown": [
+     200,
+     150,
+     230
+    ],
+    "gem": [
+     255,
+     150,
+     230
+    ]
+   },
+   "shweta": {
+    "skin": [
+     196,
+     140,
+     98
+    ],
+    "cloth": [
+     240,
+     236,
+     224
+    ],
+    "trim": [
+     226,
+     190,
+     80
+    ],
+    "sash": [
+     240,
+     200,
+     60
+    ],
+    "shawl": [
+     255,
+     255,
+     255
+    ],
+    "hair": [
+     30,
+     20,
+     20
+    ],
+    "bow": [
+     220,
+     200,
+     120
+    ],
+    "crown": [
+     250,
+     215,
+     90
+    ],
+    "gem": [
+     120,
+     220,
+     255
+    ]
+   }
+  },
+  "panel": {
+   "w": 104,
+   "h": 80,
+   "cy": 78,
+   "margin": 3,
+   "y": 256,
+   "xa": 25,
+   "xb": 72
+  }
+ },
+ "captions": [
+  [
+   9.2,
+   22,
+   [
+    "YUDHISHTHIRA SEEKS",
+    "THE ELDERS' BLESSING"
+   ]
+  ],
+  [
+   22,
+   25.2,
+   [
+    "SHANKHA NAAD",
+    "THE CONCHES SOUND"
+   ]
+  ],
+  [
+   26,
+   34,
+   [
+    "THE ARMIES",
+    "ADVANCE"
+   ]
+  ],
+  [
+   34.5,
+   44,
+   [
+    "THE ARROW RAINS",
+    "BEGIN"
+   ]
+  ],
+  [
+   44.2,
+   55,
+   [
+    "BHIMA CHARGES",
+    "DURYODHANA"
+   ]
+  ],
+  [
+   65,
+   69,
+   [
+    "DURYODHANA",
+    "FALLS BACK"
+   ]
+  ],
+  [
+   69,
+   76,
+   [
+    "ABHIMANYU",
+    "ASSAULTS BHISHMA"
+   ]
+  ],
+  [
+   86,
+   94,
+   [
+    "UTTARA CHARGES",
+    "SHALYA"
+   ]
+  ],
+  [
+   104,
+   108,
+   [
+    "UTTARA IS",
+    "STRUCK DOWN"
+   ]
+  ],
+  [
+   105.5,
+   115,
+   [
+    "SHWETA'S RAGE"
+   ]
+  ],
+  [
+   125,
+   134,
+   [
+    "THE ARMIES",
+    "WITHDRAW"
+   ]
+  ]
+ ],
+ "environment": {
+  "TREES": [
+   [
+    4,
+    70,
+    7
+   ],
+   [
+    176,
+    74,
+    7
+   ],
+   [
+    7,
+    100,
+    8,
+    1
+   ],
+   [
+    173,
+    106,
+    8
+   ],
+   [
+    5,
+    132,
+    6
+   ],
+   [
+    175,
+    140,
+    6,
+    1
+   ],
+   [
+    4,
+    196,
+    7
+   ],
+   [
+    176,
+    204,
+    7
+   ],
+   [
+    7,
+    228,
+    8
+   ],
+   [
+    173,
+    238,
+    8,
+    1
+   ],
+   [
+    5,
+    264,
+    7
+   ],
+   [
+    176,
+    270,
+    7
+   ],
+   [
+    6,
+    300,
+    7
+   ],
+   [
+    174,
+    303,
+    7
+   ],
+   [
+    10,
+    12,
+    6
+   ],
+   [
+    170,
+    12,
+    6
+   ],
+   [
+    18,
+    8,
+    5
+   ],
+   [
+    162,
+    6,
+    5
+   ]
+  ],
+  "ROCKS": [
+   [
+    14,
+    122,
+    2.4
+   ],
+   [
+    166,
+    126,
+    2.4
+   ],
+   [
+    12,
+    208,
+    2.6
+   ],
+   [
+    168,
+    214,
+    2.4
+   ],
+   [
+    22,
+    152,
+    2
+   ],
+   [
+    160,
+    162,
+    2.2
+   ],
+   [
+    20,
+    106,
+    1.8
+   ],
+   [
+    162,
+    196,
+    1.8
+   ]
+  ],
+  "WHEELS": [
+   [
+    168,
+    178
+   ],
+   [
+    172,
+    150
+   ],
+   [
+    12,
+    140
+   ]
+  ],
+  "SHIELDS": [
+   [
+    166,
+    188,
+    0
+   ],
+   [
+    16,
+    156,
+    1
+   ],
+   [
+    170,
+    164,
+    1
+   ]
+  ],
+  "TENTS": [
+   [
+    6,
+    30,
+    1
+   ],
+   [
+    6,
+    54,
+    1
+   ],
+   [
+    174,
+    32,
+    1
+   ],
+   [
+    174,
+    56,
+    1
+   ],
+   [
+    14,
+    252,
+    0
+   ],
+   [
+    14,
+    276,
+    0
+   ],
+   [
+    166,
+    254,
+    0
+   ],
+   [
+    166,
+    278,
+    0
+   ]
+  ],
+  "POLES": [
+   [
+    10,
+    128,
+    1
+   ],
+   [
+    170,
+    128,
+    1
+   ],
+   [
+    10,
+    208,
+    0
+   ],
+   [
+    170,
+    208,
+    0
+   ]
+  ],
+  "FIRES": [
+   [
+    20,
+    120
+   ],
+   [
+    160,
+    120
+   ],
+   [
+    20,
+    214
+   ],
+   [
+    160,
+    214
+   ],
+   [
+    22,
+    40
+   ],
+   [
+    158,
+    44
+   ]
+  ]
+ },
+ "events": {
+  "conch": {
+   "t": 22.2,
+   "rings": 4,
+   "gap": 0.35,
+   "at": [
+    [
+     90,
+     262,
+     0
+    ],
+    [
+     90,
+     62,
+     1
+    ]
+   ]
+  },
+  "roar": {
+   "hero": "bhima",
+   "t": 22.6
+  },
+  "halo": {
+   "hero": "yudhishthira",
+   "t0": 9,
+   "t1": 24
+  }
+ },
+ "hud": {
+  "title": [
+   "KURUKSHETRA",
+   "DAY 1 OF 18"
+  ],
+  "titleUntil": 5.5,
+  "legend": [
+   "1 PIXEL = A DIVISION",
+   "CHARIOT = GREAT WARRIOR",
+   "CIRCLE = HERO"
+  ],
+  "legendWindow": [
+   5.5,
+   9
+  ]
+ },
+ "toll": {
+  "t0": 135.5,
+  "heading": "END OF DAY 1",
+  "notes": [
+   "INCL. UTTARA AND SHWETA",
+   "BHISHMA STANDS UNHARMED"
+  ],
+  "tomorrow": "TOMORROW: THE KRAUNCHA VYUHA",
+  "estimateNote": "ESTIMATE · THE EPIC GIVES NO DAY-1 TALLY"
+ },
+ "audio": {
+  "dir": "projects/pixel-mahabharat-day1",
+  "voice_track": "voice_all.wav",
+  "sfx_track": "day1_sfx.wav",
+  "tempo": {
+   "narration": 1.1,
+   "dialogue": 1.3
+  },
+  "voices": {
+   "narrator": {
+    "voice": "Charon",
+    "style": "Grave, epic storyteller; measured and warm."
+   },
+   "arjuna": {
+    "voice": "Orus",
+    "style": "Trembling, anguished, hesitant, almost whispering."
+   },
+   "krishna": {
+    "voice": "Schedar",
+    "style": "Calm but commanding, warm and powerful."
+   },
+   "bhima": {
+    "voice": "Fenrir",
+    "style": "Thundering battle roar, furious."
+   },
+   "duryodhana": {
+    "voice": "Algenib",
+    "style": "Pained, gasping, shaken."
+   },
+   "abhimanyu": {
+    "voice": "Puck",
+    "style": "Triumphant, thrilled, breathless."
+   },
+   "bhishma": {
+    "voice": "Iapetus",
+    "style": "Soft, sorrowful, solemn."
+   },
+   "uttara": {
+    "voice": "Achird",
+    "style": "Determined, charging, fierce."
+   },
+   "shalya": {
+    "voice": "Umbriel",
+    "style": "Cold, scornful, menacing."
+   },
+   "shweta": {
+    "voice": "Enceladus",
+    "style": "Grieving, enraged, shaking with fury."
+   }
+  },
+  "lines": [
+   {
+    "id": "n01",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 0.8,
+    "max": 5.6,
+    "text": "कुरुक्षेत्र। अठारह दिनों के युद्ध का पहला दिन।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n02",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 5.0,
+    "max": 8.0,
+    "text": "पांडवों का वज्र व्यूह। नोक पर अर्जुन, रथ पर सारथी कृष्ण। कौरवों का भीष्म व्यूह।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n03",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 13.4,
+    "max": 8.4,
+    "text": "निहत्थे युधिष्ठिर भीष्म की पंक्ति तक चले, बड़ों का आशीर्वाद लेने। आशीर्वाद मिला।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n04",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 23.8,
+    "max": 2.8,
+    "text": "शंख गूँज उठे।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n05",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 26.6,
+    "max": 9.6,
+    "text": "सेनाएँ बढ़ीं। धृष्टद्युम्न पांडवों के सेनापति हैं। कर्ण अलग खड़े हैं, भीष्म ने उन्हें रोक रखा है।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n06",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 36.8,
+    "max": 5.0,
+    "text": "बाणों से आकाश ढक गया।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n07",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 46.5,
+    "max": 8.8,
+    "text": "भीम अपनी पूरी टुकड़ी के साथ दुर्योधन पर टूट पड़े। दुर्योधन भी सामने आया।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n08",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 58.0,
+    "max": 8.4,
+    "text": "पवन बनाम अग्नि। भीम के प्रचंड बाण ने दुर्योधन को पीछे धकेल दिया।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n09",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 65.0,
+    "max": 3.8,
+    "text": "दुर्योधन पीछे हटा।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n10",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 69.2,
+    "max": 6.6,
+    "text": "तब सोलह वर्ष के अभिमन्यु ने भीष्म पर धावा बोला।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n11",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 80.2,
+    "max": 5.4,
+    "text": "उसके बाण ने भीष्म की ध्वजा काट दी।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n12",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 86.3,
+    "max": 7.6,
+    "text": "विराट के पुत्र उत्तर ने शल्य पर आक्रमण किया। विराट की सेना भी साथ चली।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n13",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 99.7,
+    "max": 5.2,
+    "text": "उत्तर ने बाणों की वर्षा की। शल्य ने शक्ति फेंकी।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n14",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 103.0,
+    "max": 4.6,
+    "text": "वार सटीक था। उत्तर वीरगति को प्राप्त हुए।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n15",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 110.4,
+    "max": 7.0,
+    "text": "भाई की मृत्यु से श्वेत क्रोध में भर उठे, और कौरव सेना को चीरते चले गए।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n16",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 118.2,
+    "max": 6.6,
+    "text": "श्वेत की बिजली को भीष्म ने रोका, फिर एक दिव्य बाण से उसका अंत कर दिया।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n17",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 125.6,
+    "max": 6.6,
+    "text": "साँझ ढली। दोनों सेनाएँ लौट गईं।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "n18",
+    "kind": "narration",
+    "who": "narrator",
+    "t": 135.8,
+    "max": 9.6,
+    "text": "पांडवों की हानि अधिक हुई। भीष्म अटल रहे। कल, क्रौंच व्यूह।",
+    "dir": "vo_hi2"
+   },
+   {
+    "id": "d01",
+    "kind": "dialogue",
+    "who": "arjuna",
+    "t": 38.2,
+    "text": "माधव, सामने पितामह हैं... मेरे हाथ काँप रहे हैं।",
+    "en": "Madhava, my grandsire stands before me... my hands tremble.",
+    "voice": "Orus",
+    "style": "Trembling, anguished, hesitant, almost whispering.",
+    "dir": "vo_dl",
+    "dur": 5.05,
+    "name": "ARJUNA"
+   },
+   {
+    "id": "d02",
+    "kind": "dialogue",
+    "who": "krishna",
+    "t": 43.4,
+    "text": "पार्थ, यही धर्म है। धनुष उठाओ!",
+    "en": "Partha, this is dharma. Raise your bow!",
+    "voice": "Schedar",
+    "style": "Calm but commanding, warm and powerful.",
+    "dir": "vo_dl",
+    "dur": 2.92,
+    "name": "KRISHNA"
+   },
+   {
+    "id": "d03",
+    "kind": "dialogue",
+    "who": "bhima",
+    "t": 51.3,
+    "text": "दुर्योधन! आज तेरा अंत है!",
+    "en": "Duryodhana! Today is your end!",
+    "voice": "Fenrir",
+    "style": "Thundering battle roar, furious.",
+    "dir": "vo_dl",
+    "dur": 2.92,
+    "name": "BHIMA"
+   },
+   {
+    "id": "d04",
+    "kind": "dialogue",
+    "who": "duryodhana",
+    "t": 54.4,
+    "text": "आ जा भीम! देखें तुझमें कितना दम है!",
+    "en": "Come, Bhima! Let us see what you are made of!",
+    "voice": "Algenib",
+    "style": "Arrogant, sneering, confident.",
+    "dir": "vo_dl",
+    "dur": 3.42,
+    "name": "DURYODHANA"
+   },
+   {
+    "id": "d05",
+    "kind": "dialogue",
+    "who": "duryodhana",
+    "t": 62.7,
+    "text": "आह! ...पीछे हटो!",
+    "en": "Argh! ...Fall back!",
+    "voice": "Algenib",
+    "style": "Pained, gasping, shaken.",
+    "dir": "vo_dl",
+    "dur": 1.65,
+    "name": "DURYODHANA"
+   },
+   {
+    "id": "d06",
+    "kind": "dialogue",
+    "who": "abhimanyu",
+    "t": 73.2,
+    "text": "पितामह! मैं अर्जुन का पुत्र अभिमन्यु हूँ!",
+    "en": "Grandsire! I am Abhimanyu, Arjuna's son!",
+    "voice": "Puck",
+    "style": "Young, bold, fearless, ringing.",
+    "dir": "vo_dl",
+    "dur": 2.52,
+    "name": "ABHIMANYU"
+   },
+   {
+    "id": "d07",
+    "kind": "dialogue",
+    "who": "bhishma",
+    "t": 76.8,
+    "text": "वीर बालक, तेरा साहस सराहनीय है।",
+    "en": "Brave boy, your courage is admirable.",
+    "voice": "Iapetus",
+    "style": "Deep, calm, ancient and dignified, slightly amused.",
+    "dir": "vo_dl",
+    "dur": 3.02,
+    "name": "BHISHMA"
+   },
+   {
+    "id": "d08",
+    "kind": "dialogue",
+    "who": "abhimanyu",
+    "t": 83.2,
+    "text": "देखिए पितामह, आपकी ध्वजा गिर गई!",
+    "en": "Look, grandsire, your banner has fallen!",
+    "voice": "Puck",
+    "style": "Triumphant, thrilled, breathless.",
+    "dir": "vo_dl",
+    "dur": 2.56,
+    "name": "ABHIMANYU"
+   },
+   {
+    "id": "d09",
+    "kind": "dialogue",
+    "who": "uttara",
+    "t": 92.2,
+    "text": "मद्रराज! मेरे बाणों का सामना कीजिए!",
+    "en": "King of Madra! Face my arrows!",
+    "voice": "Achird",
+    "style": "Determined, charging, fierce.",
+    "dir": "vo_dl",
+    "dur": 2.58,
+    "name": "UTTARA"
+   },
+   {
+    "id": "d10",
+    "kind": "dialogue",
+    "who": "shalya",
+    "t": 94.9,
+    "text": "बालक! लौट जा, वरना यहीं गिरेगा!",
+    "en": "Boy! Turn back, or you fall right here!",
+    "voice": "Umbriel",
+    "style": "Cold, scornful, menacing.",
+    "dir": "vo_dl",
+    "dur": 4.63,
+    "name": "SHALYA"
+   },
+   {
+    "id": "d11",
+    "kind": "dialogue",
+    "who": "shweta",
+    "t": 106.8,
+    "text": "उत्तर! मैं तेरी मृत्यु का बदला लूँगा!",
+    "en": "Uttara! I will avenge your death!",
+    "voice": "Enceladus",
+    "style": "Grieving, enraged, shaking with fury.",
+    "dir": "vo_dl",
+    "dur": 3.55,
+    "name": "SHWETA"
+   },
+   {
+    "id": "d12",
+    "kind": "dialogue",
+    "who": "bhishma",
+    "t": 114.9,
+    "text": "श्वेत, क्रोध में लड़ने वाला हार जाता है।",
+    "en": "Shweta, one who fights in rage is already defeated.",
+    "voice": "Iapetus",
+    "style": "Stern, measured, warning.",
+    "dir": "vo_dl",
+    "dur": 3.18,
+    "name": "BHISHMA"
+   },
+   {
+    "id": "d13",
+    "kind": "dialogue",
+    "who": "bhishma",
+    "t": 123.2,
+    "text": "शांति से जाओ, वीर।",
+    "en": "Go in peace, brave one.",
+    "voice": "Iapetus",
+    "style": "Soft, sorrowful, solemn.",
+    "dir": "vo_dl",
+    "dur": 1.28,
+    "name": "BHISHMA"
+   }
+  ],
+  "music": {
+   "file": "projects/pixel-mahabharat-day1/music/kurukshetra.mp3",
+   "start": 26,
+   "length": 120.5,
+   "fade_in": 1.5,
+   "fade_out_at": 116,
+   "fade_out": 4,
+   "gain": 0.55
+  },
+  "mix": {
+   "duck_threshold": 0.03,
+   "duck_ratio": 4,
+   "bed_gain": 0.85,
+   "voice_gain": 1.6,
+   "loudness": -16
+  },
+  "sfx": {
+   "seed": 7,
+   "gain": 0.75,
+   "track": [
+    {
+     "op": "arrows"
+    },
+    {
+     "op": "rally"
+    },
+    {
+     "op": "booms"
+    },
+    {
+     "op": "deaths"
+    },
+    {
+     "op": "conch",
+     "t": 22.2,
+     "f": 196,
+     "d": 3.4,
+     "g": 0.9,
+     "pan": -0.25
+    },
+    {
+     "op": "conch",
+     "t": 22.5,
+     "f": 262,
+     "d": 3.2,
+     "g": 0.8,
+     "pan": 0.25
+    },
+    {
+     "op": "boom",
+     "t": 22.6,
+     "d": 2.5,
+     "g": 0.9
+    },
+    {
+     "op": "swell",
+     "t0": 26,
+     "t1": 44,
+     "g": 0.1
+    },
+    {
+     "op": "swell",
+     "t0": 44,
+     "t1": 128,
+     "g": 0.12
+    },
+    {
+     "op": "swell",
+     "t0": 53,
+     "t1": 66,
+     "g": 0.2
+    },
+    {
+     "op": "swell",
+     "t0": 76,
+     "t1": 86,
+     "g": 0.2
+    },
+    {
+     "op": "swell",
+     "t0": 95,
+     "t1": 106,
+     "g": 0.2
+    },
+    {
+     "op": "swell",
+     "t0": 109,
+     "t1": 124,
+     "g": 0.2
+    },
+    {
+     "op": "duels"
+    },
+    {
+     "op": "bell",
+     "t": "T0",
+     "f": 165,
+     "d": 5,
+     "g": 0.4
+    },
+    {
+     "op": "boom",
+     "t": "T0",
+     "d": 2.5,
+     "g": 0.7
+    },
+    {
+     "op": "bell",
+     "t": "T1",
+     "f": 147,
+     "d": 6,
+     "g": 0.45
+    },
+    {
+     "op": "boom",
+     "t": "T1",
+     "d": 2.5,
+     "g": 0.8
+    },
+    {
+     "op": "horn",
+     "t": 126,
+     "f": 110,
+     "d": 3.5,
+     "g": 0.7
+    },
+    {
+     "op": "horn",
+     "t": 127.2,
+     "f": 98,
+     "d": 3.2,
+     "g": 0.5
+    },
+    {
+     "op": "bell",
+     "t": 135.5,
+     "f": 196,
+     "d": 6,
+     "g": 0.5
+    }
+   ]
+  }
+ },
+ "overlay": {
+  "armies": [
+   {
+    "c": "#f5cd5a",
+    "hi": "#fff5be"
+   },
+   {
+    "c": "#ff7870",
+    "hi": "#ffd6d0"
+   }
+  ],
+  "countsY": [
+   1872,
+   36
+  ],
+  "formationLabelY": [
+   1134,
+   864
+  ],
+  "formationLabelWindow": [
+   4.5,
+   9
+  ],
+  "countsWindow": [
+   5,
+   135
+  ],
+  "legend": [
+   "1 PIXEL = A DIVISION OF WARRIORS",
+   "CHARIOT = GREAT WARRIOR",
+   "CIRCLE = HERO"
+  ],
+  "legendY": 960,
+  "title": {
+   "y": [
+    880,
+    990
+   ],
+   "until": 5.5
+  }
+ }
+}

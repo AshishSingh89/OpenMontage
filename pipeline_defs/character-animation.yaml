@@ -211,6 +211,8 @@ stages:
       - tts_selector
       - music_gen
       - character_rig_renderer
+      - motion_library
+      - pixelfx
     checkpoint_required: true
     human_approval_default: true
     review_focus:

@@ -4,6 +4,10 @@
 
 This stage prepares the actual animated ingredients: narration, diagrams, math renders, motion backgrounds, code visuals, and reusable type or layout systems.
 
+## Small pixel-art accents (`pixelfx`)
+
+For a small, sharp accent on a scene (a hit spark, pickup glint, small burst, UI pop), read `.agents/skills/pixelfx/SKILL.md` and use the `pixelfx` tool. Skip it for full-frame weather or backgrounds and for characters. Say in the proposal when you plan to use it; it is optional.
+
 ## Animation authoring — which runtime
 
 Before authoring motion-graphics components, read **`skills/meta/animation-runtime-selector.md`** for runtime routing. Animation is the pipeline most likely to justify GSAP plugins — logo morphs, curved camera paths, kinetic type, FLIP transitions.

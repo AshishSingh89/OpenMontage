@@ -67,8 +67,7 @@ export const Day1: React.FC = () => {
       {/* army counts */}
       {t > OV.countsWindow[0] && t < OV.countsWindow[1] && (
         <>
-          <Txt y={OV.countsY[1]} size={20} color={ARMY[1].hi} o={clamp(t - 5)}>{`${ARMY[1].name}  ${nf(data.m.soldiers[1] - fell(1, counts[1]))}`}</Txt>
-          <Txt y={OV.countsY[0]} size={20} color={ARMY[0].hi} o={clamp(t - 5)}>{`${ARMY[0].name}  ${nf(data.m.soldiers[0] - fell(0, counts[0]))}`}</Txt>
+          {ARMY.map((a: any, i: number) => <Txt key={i} y={OV.countsY[i]} size={20} color={a.hi} o={clamp(t - 5)}>{`${a.name}  ${nf(data.m.soldiers[i] - fell(i, counts[i]))}`}</Txt>)}
         </>
       )}
       {/* title and legend */}
@@ -85,12 +84,12 @@ export const Day1: React.FC = () => {
         );
       })}
       {/* duel panel text */}
-      {duel && duel[1] > 0.9 && (
+      {duel && duel[1] > 0.9 && (() => { const P = sc.duels.panel, px = (W: number) => W * S, pcx = (sc.meta.width - P.w - P.margin) , top = (P.y - (P.h * duel[1]) / 2) * S; return (
         <>
-          <Txt x={750} y={1536 - 240 * duel[1] + 40} size={18} color="#ffe6aa" sp={0.1}>{TITLES[duel[0]]}</Txt>
-          {!duel[2] && TITLES[duel[0]].split(/\s+vs\s+/).map((nm, i) => <Txt key={i} x={i ? 858 : 630} y={1536 - 240 * duel[1] + 102} size={15} color="#fff6dc">{nm.trim()}</Txt>)}
+          <Txt x={px(pcx + P.w / 2)} y={top + 40} size={18} color="#ffe6aa" sp={0.1}>{TITLES[duel[0]]}</Txt>
+          {!duel[2] && TITLES[duel[0]].split(/\s+vs\s+/).map((nm, i) => <Txt key={i} x={px(pcx + (i ? P.xb - 2 : P.xa + 7))} y={top + 102} size={15} color="#fff6dc">{nm.trim()}</Txt>)}
         </>
-      )}
+      ); })()}
       {/* speaker ring */}
       {lines.map((d: any) => {
         const host = HOST[d.who] ?? d.who, e = lab[host]; if (!e || zoomed) return null;
@@ -112,11 +111,14 @@ export const Day1: React.FC = () => {
       {t > TOLL.t0 && (() => {
         const o = win(t, TOLL.t0, sc.meta.duration, 0.8);
         return (
-          <div style={{ position: "absolute", left: 60, right: 60, top: 552, height: 876, background: "rgba(8,6,16,0.84)", borderRadius: 14, opacity: o }}>
+          <div style={{ position: "absolute", left: 60, right: 60, top: 990 - (376 + 250 * ARMY.length) / 2, height: 376 + 250 * ARMY.length, background: "rgba(8,6,16,0.84)", borderRadius: 14, opacity: o }}>
             <Txt y={72} size={64} color="#ffdc96" sp={0.12} w={800}>{TOLL.heading}</Txt>
-            <Txt y={200} size={46} color={ARMY[0].c}>{ARMY[0].name}</Txt><Txt y={266} size={54} color={ARMY[0].c}>{`≈ ${nr(fell(0, last[0]))} SOLDIERS FELL`}</Txt><Txt y={330} size={26} color="#fff" o={0.9} w={500}>{TOLL.notes[0]}</Txt>
-            <Txt y={450} size={46} color={ARMY[1].c}>{ARMY[1].name}</Txt><Txt y={516} size={54} color={ARMY[1].c}>{`≈ ${nr(fell(1, last[1]))} SOLDIERS FELL`}</Txt><Txt y={580} size={26} color="#fff" o={0.9} w={500}>{TOLL.notes[1]}</Txt>
-            <Txt y={668} size={22} color="#fff" o={0.7} w={500}>{TOLL.estimateNote}</Txt><Txt y={740} size={30} color="#ffdc96" o={clamp((t - 139) / 1)} w={600}>{TOLL.tomorrow}</Txt>
+            {ARMY.map((a: any, i: number) => (
+              <React.Fragment key={i}>
+                <Txt y={200 + i * 250} size={46} color={a.c}>{a.name}</Txt><Txt y={266 + i * 250} size={54} color={a.c}>{`≈ ${nr(fell(i, last[i]))} SOLDIERS FELL`}</Txt><Txt y={330 + i * 250} size={26} color="#fff" o={0.9} w={500}>{TOLL.notes[i]}</Txt>
+              </React.Fragment>
+            ))}
+            <Txt y={168 + 250 * ARMY.length} size={22} color="#fff" o={0.7} w={500}>{TOLL.estimateNote}</Txt><Txt y={240 + 250 * ARMY.length} size={30} color="#ffdc96" o={clamp((t - 139) / 1)} w={600}>{TOLL.tomorrow}</Txt>
           </div>
         );
       })()}

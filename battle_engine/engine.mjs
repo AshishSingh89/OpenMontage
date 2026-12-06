@@ -395,7 +395,8 @@ const KD = K, ZOOM = 1;                          // the duel is drawn twice as l
 const putD = (x, y, c, a = 1) => { const sx = Math.round(x * KD), sy = Math.round(y * KD); for (let j = 0; j < KD; j++) for (let i = 0; i < KD; i++) putS(sx + i, sy + j, c, a); };
 const paddD = (x, y, c, a = 1) => { const sx = Math.round(x * KD), sy = Math.round(y * KD); for (let j = 0; j < KD; j++) for (let i = 0; i < KD; i++) paddS(sx + i, sy + j, c, a); };
 function sparkleD(x, y, c, s, a) { const xi = Math.round(x * KD), yi = Math.round(y * KD), n = s * KD; for (let j = 0; j < KD; j++) for (let i = 0; i < KD; i++) paddS(xi + i, yi + j, c, a); for (let k = 1; k <= n; k++) { const f = a * (1 - k / (n + 1)) * 0.8; paddS(xi + KD - 1 + k, yi, c, f); paddS(xi - k, yi, c, f); paddS(xi, yi + KD - 1 + k, c, f); paddS(xi, yi - k, c, f); } }
-const GY = 107, XA = 25, XB = 72, MUZ = 24;          // arena, in duel units (1 unit = 2 board cells): ground line and the archers' x
+const PN = { w: 104, h: 80, cy: 78, margin: 3, y: 256, xa: 25, xb: 72, ...(S.duels.panel ?? {}) };   // the corner panel, from the scenario
+const GY = 107, XA = PN.xa, XB = PN.xb, MUZ = 24;          // arena, in duel units (1 unit = 2 board cells): ground line and the archers' x
 const BASE = { A: XA, B: XB }, DIR = { A: 1, B: -1 };
 const COL = { gold: [255, 224, 130], white: [235, 240, 255] };
 const REST = { ...READY, weapon: "bow", sa: -0.4, fx: 12, fy: -20, bx: 6, by: -17, x: -2, y: 0 };
@@ -668,7 +669,7 @@ function duelScene(t) {
   const sp = d.spec, o = smooth(clamp((t - sp.t0) / 0.7)) * smooth(clamp((sp.t1 - t) / 0.6)); if (o <= 0.02) return;
   tracks = d.tracks; segs = d.segs; events = d.events; flashes = d.flashes; charges = d.charges; LOOK.A = LOOKS[sp.a]; LOOK.B = LOOKS[sp.b];
   SIL = t < sp.t0 + 1.2; if (FRAME) FRAME.d = [DUEL_SPECS.indexOf(sp), +o.toFixed(2), SIL ? 1 : 0];
-  const full = 80, cy = 78, PWB = 104, PWP = PWB * K, DXB = W - PWB - 3, DYB = 256, top = cy - o * full / 2, bot = cy + o * full / 2, gnd = GY, snap = Float32Array.from(buf);
+  const full = PN.h, cy = PN.cy, PWB = PN.w, PWP = PWB * K, DXB = W - PWB - PN.margin, DYB = PN.y, top = cy - o * full / 2, bot = cy + o * full / 2, gnd = GY, snap = Float32Array.from(buf);
   // the panel is drawn at the top-left of the board (arena coordinates) over a copy of what lies under its final corner, then moved there
   for (let sy = Math.floor(top * K); sy < Math.ceil(bot * K); sy++) { const dy = sy + Math.round((DYB - cy) * K); if (dy < 0 || dy >= BH) continue; for (let x = 0; x < PWP; x++) { const si = (sy * BW + x) * 3, di = (dy * BW + x + DXB * K) * 3; buf[si] = snap[di]; buf[si + 1] = snap[di + 1]; buf[si + 2] = snap[di + 2]; } }
   const FLASH = sp.storm ? Math.max(0, ...BOLTS.map((b) => { const a = t - (sp.t0 + b); return a >= 0 && a < 0.3 ? 1 - a / 0.3 : 0; })) : 0;

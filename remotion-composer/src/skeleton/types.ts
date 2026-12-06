@@ -30,6 +30,7 @@ export type PartsLayout = {
   footLift: number;     // ankle pivot to the sole
   legArt: number;       // hip-to-ankle art length: maps the performer's leg length to this many art px
   headLift?: number;    // extra offset along the neck direction where the head pivot sits
+  lateral?: boolean;    // front/back views: put each shoulder and hip at its own x from the tracks (default: both on the centre line, as in side views)
 };
 
 /** Part ids per limb. `prefix` may differ per view, so profile art can be added without touching the motion. */

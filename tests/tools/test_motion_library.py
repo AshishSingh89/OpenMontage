@@ -116,7 +116,8 @@ def test_loop_finder_picks_a_window_that_repeats(bvh):
 def test_add_stage_remove_roundtrip(tmp_path, bvh):
     lib = tmp_path / "lib"
     e = mt.add_motion("gait", bvh, start=0.0, end=3.0, category="locomotion", description="test gait", source="synthetic",
-                      loop_search=(0.6, 1.2), library=lib)
+                      loop_search=(0.6, 1.2), tags=["Walk", "test gait"], library=lib)
+    assert e["tags"] == ["test_gait", "walk"]                                                      # lower-cased, spaces to underscores
     assert e["views"] == ["side", "front"] and e["loopable"] and (lib / e["tracks"]["side"]).is_file()
     assert mt.validate_library(lib) == []
     staged = mt.stage_tracks(["gait"], tmp_path / "public", views=("side", "front"), library=lib)
@@ -158,7 +159,10 @@ def test_the_shipped_library_is_consistent_and_licensed():
         for v in m["views"]:
             t = json.loads((mt.LIBRARY_DIR / m["tracks"][v]).read_text())
             head, hips = t["joints"]["head"], t["joints"]["hips"]
-            assert all(h[1] > p[1] for h, p in zip(head, hips)), f"{m['name']}/{v}: head below hips"   # upright body in every frame
+            above = [h[1] > p[1] for h, p in zip(head, hips)]
+            assert any(above), f"{m['name']}/{v}: head is never above the hips (mirrored or inverted)"
+            if m["category"] in ("locomotion", "character", "idle") and not {"crawl", "yoga", "roll", "dive"} & set(m["tags"]):
+                assert all(above), f"{m['name']}/{v}: head below hips"                                 # upright body in every frame
             assert np.isfinite(np.array(list(t["joints"].values()))).all()                              # no NaN anywhere
     walk = next(m for m in motions if m["name"] == "walk")
     assert walk["loopable"] and walk["loop_error"] < 0.06
@@ -242,7 +246,8 @@ def test_airborne_flag_is_stored_staged_and_set_only_where_the_feet_leave_the_gr
     assert staged["hop"]["airborne"] is True and staged["stroll"]["airborne"] is False
     shipped = {m["name"]: m for m in mt.load_catalog()["motions"]}
     assert shipped["jump"]["airborne"] is True
-    assert {n for n, m in shipped.items() if m["airborne"]} == {"jump", "fly_takeoff", "fly_cruise", "fly_land"}
+    assert {"jump", "fly_takeoff", "fly_cruise", "fly_land", "run_jump_over"} <= {n for n, m in shipped.items() if m["airborne"]}
+    assert not any(shipped[n]["airborne"] for n in ("walk", "walk_cat", "punch", "sit_chair", "wave_slow", "run"))
 
 
 def test_the_requested_motions_are_in_the_library_with_the_right_character():
@@ -258,3 +263,127 @@ def test_the_requested_motions_are_in_the_library_with_the_right_character():
         t = json.loads((mt.LIBRARY_DIR / shipped[name]["tracks"]["side"]).read_text())
         return max(abs(h[0] - p[0]) for h, p in zip(t["joints"]["head"], t["joints"]["hips"]))
     assert head_offset("lean") > 0.25 and head_offset("lean") > 3 * head_offset("walk")
+
+
+# ----------------------------------------------------------------------------- tags, search and the manifest
+def test_every_shipped_motion_has_tags_and_validate_flags_missing_ones(tmp_path, bvh):
+    assert all(m["tags"] for m in mt.load_catalog()["motions"])
+    lib = tmp_path / "lib"
+    mt.add_motion("gait", bvh, start=0.0, end=2.0, tags=["walk"], library=lib)
+    cat = json.loads((lib / "catalog.json").read_text())
+    cat["motions"][0]["tags"] = []
+    (lib / "catalog.json").write_text(json.dumps(cat))
+    assert any("missing 'tags'" in p for p in mt.validate_library(lib))
+
+
+def _search_lib(tmp_path, bvh):
+    lib = tmp_path / "lib"
+    for name, cat, desc, tags in [
+        ("sneak", "character", "sneaking low and slow", ["sneak", "stealth", "creep"]),
+        ("run", "locomotion", "steady run", ["run", "sprint", "chase", "flee"]),
+        ("sit_chair", "action", "sits down on a chair then gets up", ["sit", "chair", "rest"]),
+        ("wave", "gesture", "friendly wave", ["wave", "greet", "hello"]),
+    ]:
+        mt.add_motion(name, bvh, start=0.0, end=2.0, category=cat, description=desc, tags=tags, library=lib)
+    return lib
+
+
+def test_find_ranks_by_tags_name_and_description_with_stemming_and_synonyms(tmp_path, bvh):
+    lib = _search_lib(tmp_path, bvh)
+    top = lambda q, **kw: [r["name"] for r in mt.find_motions(q, library=lib, **kw)]
+    assert top("sneak past a guard")[0] == "sneak"
+    assert top("he is running away")[0] == "run"                 # "running" stems to "run"; "away" matches nothing
+    assert top("sprint")[0] == "run"                              # a tag
+    assert top("jog")[0] == "run"                                 # a synonym expansion
+    assert top("take a seat on the chair")[0] == "sit_chair"      # synonym "seat" -> sit, plus the "chair" tag
+    assert top("say hello")[0] == "wave"
+    assert top("quantum chromodynamics") == []                    # no match is an empty list, never a random motion
+    assert top("") == []
+
+
+def test_find_filters_and_result_shape(tmp_path, bvh):
+    lib = _search_lib(tmp_path, bvh)
+    assert [r["name"] for r in mt.find_motions("run sit wave sneak", category="gesture", library=lib)] == ["wave"]
+    only_side = tmp_path / "only_side"
+    mt.add_motion("tiptoe", bvh, start=0.0, end=2.0, views=("side",), tags=["tiptoe"], library=only_side)
+    assert mt.find_motions("tiptoe", view="side", library=only_side) and mt.find_motions("tiptoe", view="front", library=only_side) == []
+    r = mt.find_motions("run", limit=1, library=lib)[0]
+    assert {"name", "score", "description", "tags", "duration_seconds", "loopable", "airborne", "travel_speed", "views"} <= set(r)
+    assert len(mt.find_motions("run sit wave sneak", limit=2, library=lib)) == 2
+    assert all(r["loopable"] is False for r in mt.find_motions("run sit wave sneak", loopable=False, library=lib))
+
+
+def test_find_on_the_shipped_library_answers_story_phrases():
+    first = lambda q: mt.find_motions(q, limit=3)
+    assert "sneak" in first("sneak past a guard")[0]["name"]
+    assert first("he runs away from danger")[0]["name"].startswith("run")
+    assert first("sit down on a chair")[0]["name"] == "sit_chair"
+    assert first("drunk man stumbling home")[0]["name"] == "walk_drunk"
+    assert first("the hero flies into the sky")[0]["name"].startswith("fly_")
+    assert first("old man walking slowly")[0]["name"] == "walk_old_man"
+
+
+def test_the_tool_find_operation(tmp_path):
+    tool = MotionLibrary()
+    r = tool.execute({"operation": "find", "query": "sneak past a guard", "limit": 3})
+    assert r.success and r.data["count"] == 3 and r.data["matches"][0]["name"].startswith("sneak")
+    assert not tool.execute({"operation": "find", "query": "  "}).success
+    listed = tool.execute({"operation": "list", "category": "combat"}).data["motions"]
+    assert listed and all("tags" in m and "travel_speed" in m and "airborne" in m for m in listed)
+
+
+def test_set_metadata_edits_search_fields_without_touching_tracks(tmp_path, bvh):
+    lib = _search_lib(tmp_path, bvh)
+    before = (lib / "tracks" / "run.side.json").read_text()
+    e = mt.set_metadata("run", tags=["Dash", "escape"], description="a fast run", library=lib)
+    assert e["tags"] == ["dash", "escape"] and e["description"] == "a fast run"
+    assert (lib / "tracks" / "run.side.json").read_text() == before
+    assert mt.find_motions("escape", library=lib)[0]["name"] == "run"
+    with pytest.raises(KeyError):
+        mt.set_metadata("nope", tags=["x"], library=lib)
+
+
+def test_manifest_builds_motions_skips_missing_clips_and_marks_one_shots_unloopable(tmp_path, bvh):
+    clips = tmp_path / "bvh"
+    clips.mkdir()
+    (clips / "11_01.bvh").write_text(bvh.read_text())
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"motions": [
+        {"name": "stroll", "bvh": "11_01", "category": "locomotion", "description": "a stroll", "tags": ["walk"], "loop_search": [0.6, 1.2], "end": 3.0},
+        {"name": "shout", "bvh": "11_01", "category": "gesture", "description": "a shout", "tags": ["shout"], "end": 2.0},
+        {"name": "ghost", "bvh": "99_99", "category": "action", "description": "no file", "tags": ["x"]},
+        {"name": "short_loop", "bvh": "11_01", "category": "locomotion", "description": "no stride fits", "tags": ["walk"],
+         "loop_search": [5.0, 6.0], "end": 1.0},
+    ], "retag": {}}))
+    lib = tmp_path / "lib"
+    report = mt.build_from_manifest(manifest, clips, library=lib)
+    cat = {m["name"]: m for m in mt.load_catalog(lib)["motions"]}
+    assert set(cat) == {"stroll", "shout", "short_loop"}
+    assert any("ghost" in r and "SKIPPED" in r for r in report)
+    assert cat["stroll"]["loopable"] is True and cat["shout"]["loopable"] is False       # a gesture that ends where it began is still one-shot
+    assert cat["short_loop"]["loopable"] is False and any("non-looping" in r for r in report)
+    assert cat["stroll"]["source"] == "CMU 11_01" and cat["stroll"]["tags"] == ["walk"]
+    assert mt.validate_library(lib) == []
+
+
+def test_the_shipped_manifest_matches_the_catalog():
+    spec = json.loads((mt.LIBRARY_DIR / "manifest.json").read_text())
+    cat = {m["name"]: m for m in mt.load_catalog()["motions"]}
+    names = [m["name"] for m in spec["motions"]]
+    assert len(names) == len(set(names))
+    for m in spec["motions"]:
+        assert m["name"] in cat and cat[m["name"]]["source"] == f"CMU {m['bvh']}", m["name"]
+        assert sorted(x.strip().lower().replace(" ", "_") for x in m["tags"]) == cat[m["name"]]["tags"]
+    assert set(spec["retag"]) <= set(cat)
+
+
+def test_world_up_keeps_a_crouch_start_clip_upright_where_the_default_tilts_it(tmp_path):
+    def crouch_then_stand(row, u):                      # the performer starts bent forward at the hips, then straightens
+        row["Neck"][2] = 50 * (1 - min(1, u * 3))
+    p = tmp_path / "bend.bvh"
+    p.write_text(_synthetic_bvh(200, crouch_then_stand))
+    tilted = mt.bvh_to_tracks(p, start=0.0, end=1.5)
+    upright = mt.bvh_to_tracks(p, start=0.0, end=1.5, world_up=True)
+    last = lambda t: t["joints"]["neck"][-1]
+    assert abs(last(upright)[0]) < abs(last(tilted)[0]) + 1e-9
+    assert last(upright)[1] > 0.2                                                       # standing straight: the neck is well above the hips

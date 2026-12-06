@@ -156,12 +156,19 @@ FLIGHT = {
 }
 
 
+FLIGHT_TAGS = {
+    "fly_takeoff": ["fly", "flight", "takeoff", "launch", "superhero", "hanuman", "sky", "lift_off"],
+    "fly_cruise": ["fly", "flight", "cruise", "glide", "superhero", "hanuman", "sky", "soar", "loop"],
+    "fly_land": ["fly", "flight", "land", "landing", "touchdown", "superhero", "hanuman", "descend"],
+}
+
+
 def build_flight_motions(library: Path = mt.LIBRARY_DIR) -> list[dict[str, Any]]:
     entries = []
     for name, (keys, frames, category, desc, loop) in FLIGHT.items():
         tracks = {"side": build_tracks(keys, frames)}
         entries.append(mt.add_authored_motion(name, tracks, category=category, description=desc, loop=loop, airborne=True,
-                                              source=AUTHORED_SOURCE, license=AUTHORED_LICENSE, library=library))
+                                              tags=FLIGHT_TAGS[name], source=AUTHORED_SOURCE, license=AUTHORED_LICENSE, library=library))
     return entries
 
 

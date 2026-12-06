@@ -9,13 +9,21 @@ license: MIT
 One standard 17-joint humanoid skeleton. A **motion** is stored once as per-frame joint positions. A **skin** (a stickman, or painted SVG parts) is drawn on the skeleton by `SkeletonPlayer`. New character = new skin; new motion = one library entry. Nothing is re-rendered per character.
 
 ## Pick and stage motions (tool: `motion_library`)
+The library has ~118 motions. **Search it with `find` instead of reading the whole list**: describe the beat in plain words.
 ```python
-registry.get("motion_library").execute({"operation": "list"})                    # names, loops, views
-registry.get("motion_library").execute({"operation": "stage", "names": ["walk", "wave"],
-    "public_dir": "projects/<slug>/public", "views": ["side"]})                  # copies tracks/<name>.<view>.json
+tool = registry.get("motion_library")
+tool.execute({"operation": "find", "query": "sneak past a guard", "limit": 5})   # ranked: name, score, description, tags, loopable, airborne, travel_speed
+tool.execute({"operation": "find", "query": "run", "loopable": True, "category": "locomotion"})
+tool.execute({"operation": "list", "category": "combat"})                        # categories: locomotion, character, action, sport, combat, gesture, dance, idle
+tool.execute({"operation": "stage", "names": ["sneak", "run"], "public_dir": "projects/<slug>/public", "views": ["side"]})
 ```
-- Check `loopable`: loop it with `frameIndex(tracks, frame, startFrame, true)`; otherwise it plays once and holds the last pose.
-- **Choose the view per scene.** `side` shows walking, running, kicking and stepping best; `front` shows arm gestures toward the viewer. A skin plays whatever view it is given.
+`find` matches the name and tags most, then category and description (stemmed, a few synonyms: "jog" reaches run, "seat" reaches sit). An empty result means nothing fits: say so, do not stretch a wrong motion. It ranks, you decide: read the top descriptions and check `loopable`, `airborne` and `travel_speed` before choosing.
+- **Looping:** `loopable` true: loop with `frameIndex(tracks, frame, startFrame, true)`. False: plays once and holds the last pose (all one-shot actions, sports, combat, gestures and dances are one-shot even when they end where they began). To fill a longer beat with a non-looping walk, chain it or hold.
+- **Travel:** `travel_speed` is signed (leg lengths per second, + forward, − backward). Scroll the world at `travel_speed × legPx` against the direction of travel so the feet do not skate. The staged `tracks/catalog.json` carries it per motion.
+- **Airborne:** motions flagged `airborne` (jumps, dives, flight) must be played with `plant={false}`, otherwise the player pins the lowest foot to the ground every frame.
+- **Chaining:** `blendFrame` (in `src/skeleton`) blends two motions' poses so a run can ease into a sneak. Authored flight motions (`fly_takeoff` then `fly_cruise` then `fly_land`) are built to chain pose for pose.
+- **Choose the view per scene.** `side` shows walking, running, kicking and stepping best; `front` shows arm gestures toward the viewer. Sideways motions (`walk_sideways`, `sneak_sideways`, `jump_sideways`) also ship a `front` view because a side-on camera hides a sidestep.
+- **Authored motions** (`fly_*`, source "authored (OpenMontage)") are keyframed, not captured, side view only.
 
 ## Draw a character (Remotion, atelier)
 Import the engine (mechanics, allowed in atelier because it is not a creative component):
@@ -27,12 +35,19 @@ const tracks = useTracks("tracks/walk.side.json");
 A painted character passes `{ kind: "parts", parts, ids, layout }`: the parts manifest (SVG `inner`, `pivot`, `size` per part, like a project's `lib/parts.generated.json`), the part ids per limb, and the character's own art-space lengths (`PartsLayout`). **Only angles come from the tracks**, so proportions stay the character's (a short-legged hero does not get human legs). The lowest foot is planted on `groundY` every frame. A complete example is in `example/` (copy it to `remotion-composer/projects/<slug>/`).
 
 ## Add a motion
+One at a time:
 ```
 python -m tools.graphics.mocap_tracks add <name> clip.bvh --start 1.2 --end 3.6 --category locomotion \
-    --source "CMU 13_35" --description "climbs steps" [--loop-search 0.9,1.4]
+    --source "CMU 13_35" --description "climbs steps" --tags climb,stairs,up [--loop-search 0.9,1.4]
 python -m tools.graphics.mocap_tracks validate
 ```
-`--loop-search MIN,MAX` cuts the best repeating window out of the range (use for cyclic motions). BVH files must use the CMU skeleton naming. **Always check a new motion visually** (play it on a stickman) before trusting its description: window choice matters (a "bow" clip turned out to be a kneeling bow).
+Many at once: edit `motion_library/manifest.json` (which CMU clip, window, category, description, tags, flags per motion) and run `python -m tools.graphics.mocap_tracks build [--only name,name]`. The manifest is what makes the library reproducible; `build` skips clips whose BVH is not on disk and reports them. BVH clips live in `ink-theater/mocap/bvh/` (git-ignored; fetch from `https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/<subject, 3 digits>/<subject>_<trial>.bvh`).
+
+- `--loop-search MIN,MAX` cuts the best repeating window out of the range (cyclic motions). Add `"min_motion": 0.045` in the manifest for walks and runs so a still stretch is not picked as a "loop". If no stride fits, the build falls back to a plain non-looping window and says so.
+- `"world_up": true` (manifest) uses the file's own Y axis and the 90th-percentile hip height as reference. **Use it for every new clip**: without it a clip that starts in a crouch or a lean is tilted and lifted by that first pose (sprint starts, dives, ducks).
+- `"airborne": true` for jumps and dives. Category decides looping: `action, sport, combat, gesture, dance` never loop unless the manifest says `"loop": true`.
+- Tags: what it is, the mood it carries, props and settings it fits, and the words a script would use ("flee", "chase", "stealth"). `python -m tools.graphics.mocap_tracks find "<phrase>"` shows how a phrase ranks.
+- **Always check a new motion visually** (play it on a stickman or draw a contact sheet) before trusting its description: window choice matters (a "bow" clip turned out to be a kneeling bow).
 
 ## Licensing
 Library motions come from the CMU Graphics Lab Motion Capture Database (free for all uses, mocap.cs.cmu.edu). Keep `source` and `license` in each catalog entry. Do not add motions with redistribution restrictions.

@@ -42,6 +42,39 @@ Recommended metadata keys:
 - `title_card_windows`
 - `reframe_notes`
 
+
+### Narrative Pacing, Attention Direction & Dramatic Rhythm
+
+Maintain an engaging cinematic rhythm while preserving the emotional integrity and continuity of the footage.
+
+#### Pacing
+- Identify dramatic escalation, emotional pauses, revelations, conflicts and moments of resolution.
+- Vary pacing according to narrative intensity.
+- Use faster visual progression during action and confrontation.
+- Use slower pacing during emotional exchanges and important dramatic reveals.
+
+#### Attention Resets
+- Target a meaningful visual attention reset approximately every 5–6 seconds.
+- Align resets with dialogue, character reactions, narrative developments and dramatic beats.
+- Use reframing, punch-ins, camera movement, reaction shots and relevant visual emphasis.
+- Do not introduce arbitrary cuts simply to satisfy the interval.
+
+#### Attention Direction
+- Guide the viewer towards the speaking character, important expressions, objects and significant environmental details.
+- Use camera movement, composition, shot changes and visual emphasis to establish focal priority.
+- Ensure the viewer understands where to look during important narrative moments.
+
+#### Dramatic Motion
+- Use quick punch-ins and abrupt zooms to reinforce surprise, confrontation, tension and revelations.
+- Use deliberate camera movement for emotional and atmospheric moments.
+- Introduce pauses and visual holds to increase the impact of important moments.
+- Vary motion intensity according to dramatic context.
+
+#### Preservation
+- Preserve existing cinematic direction, source-footage integrity and continuity.
+- Do not introduce unnecessary effects or movements.
+- Use only supported editing and rendering capabilities.
+
 ### 5. Quality Gate
 
 - the emotional arc is intact,

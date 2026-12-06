@@ -59,12 +59,12 @@ const Parts: React.FC<SkeletonPlayerProps & { skin: PartsSkin }> = ({ tracks, i,
     <g>
       {shadow ? <Shadow x={x} y={groundY} w={legPx * 0.55} /> : null}
       {/* far side (L) behind the torso, near side (R) in front */}
-      <Part id={id.thigh} p={sol.hipJoint} rot={sol.legL.a1} /><Part id={id.shin} p={sol.legL.knee} rot={sol.legL.a2} /><Part id={id.foot} p={sol.legL.ankle} rot={sol.legL.footAngle} />
-      <Part id={id.upperArm} p={sol.shoulder} rot={sol.armL.a1} /><Part id={id.foreArm} p={sol.armL.elbow} rot={sol.armL.a2} /><Part id={id.hand} p={sol.armL.wrist} rot={sol.armL.a2} />
+      <Part id={id.thigh} p={sol.hipL} rot={sol.legL.a1} /><Part id={id.shin} p={sol.legL.knee} rot={sol.legL.a2} /><Part id={id.foot} p={sol.legL.ankle} rot={sol.legL.footAngle} />
+      <Part id={id.upperArm} p={sol.shoulderL} rot={sol.armL.a1} /><Part id={id.foreArm} p={sol.armL.elbow} rot={sol.armL.a2} /><Part id={id.hand} p={sol.armL.wrist} rot={sol.armL.a2} />
       <Part id={id.torso} p={O} rot={sol.torsoAngle} />
-      <Part id={id.thigh} p={sol.hipJoint} rot={sol.legR.a1} /><Part id={id.shin} p={sol.legR.knee} rot={sol.legR.a2} /><Part id={id.foot} p={sol.legR.ankle} rot={sol.legR.footAngle} />
+      <Part id={id.thigh} p={sol.hipR} rot={sol.legR.a1} /><Part id={id.shin} p={sol.legR.knee} rot={sol.legR.a2} /><Part id={id.foot} p={sol.legR.ankle} rot={sol.legR.footAngle} />
       <Part id={id.head} p={sol.headAt} rot={sol.headAngle} />
-      <Part id={id.upperArm} p={sol.shoulder} rot={sol.armR.a1} /><Part id={id.foreArm} p={sol.armR.elbow} rot={sol.armR.a2} /><Part id={id.hand} p={sol.armR.wrist} rot={sol.armR.a2} />
+      <Part id={id.upperArm} p={sol.shoulderR} rot={sol.armR.a1} /><Part id={id.foreArm} p={sol.armR.elbow} rot={sol.armR.a2} /><Part id={id.hand} p={sol.armR.wrist} rot={sol.armR.a2} />
     </g>
   );
 };

@@ -37,10 +37,10 @@ class MotionLibrary(BaseTool):
     dependencies: list[str] = []
     install_instructions = "No install needed. Adding new motions needs a BVH file (CMU Graphics Lab clips are free for all uses)."
     agent_skills = ["skeleton-motion"]
-    capabilities = ["list_motions", "stage_motions", "add_motion", "validate_library"]
+    capabilities = ["list_motions", "find_motions", "stage_motions", "add_motion", "validate_library"]
     supports = {"views": list(mt.VIEWS), "fps": mt.FPS}
     best_for = [
-        "standard human motions (walk, wave, punch, climb ...) for stickmen and painted characters",
+        "standard human motions (walk, run, sneak, sit, throw, kick, dance, gestures ...) for stickmen and painted characters; `find` ranks them against a plain-language phrase",
         "keeping character motion consistent across scenes without re-authoring it each video",
     ]
     not_good_for = [
@@ -51,8 +51,12 @@ class MotionLibrary(BaseTool):
         "type": "object",
         "required": ["operation"],
         "properties": {
-            "operation": {"type": "string", "enum": ["list", "stage", "add", "validate"]},
-            "category": {"type": "string", "description": "list: filter by category"},
+            "operation": {"type": "string", "enum": ["list", "find", "stage", "add", "validate"]},
+            "query": {"type": "string", "description": "find: plain-language phrase, e.g. \"sneak past a guard\" or \"sit down on a chair\""},
+            "limit": {"type": "integer", "description": "find: how many matches to return (default 8)"},
+            "loopable": {"type": "boolean", "description": "find: only motions that loop (or only those that do not)"},
+            "tags": {"type": "array", "items": {"type": "string"}, "description": "add: search tags"},
+            "category": {"type": "string", "description": "list/find: filter by category (locomotion, action, gesture, dance, character, ...)"},
             "names": {"type": "array", "items": {"type": "string"}, "description": "stage: motion names"},
             "public_dir": {"type": "string", "description": "stage: the Remotion project's public dir"},
             "views": {"type": "array", "items": {"type": "string", "enum": list(mt.VIEWS)}, "description": "stage/add: views (default side)"},
@@ -67,7 +71,7 @@ class MotionLibrary(BaseTool):
     output_schema = {"type": "object"}
     resource_profile = ResourceProfile(cpu_cores=1, ram_mb=128, vram_mb=0, disk_mb=5, network_required=False)
     retry_policy = RetryPolicy(max_retries=0, retryable_errors=[])
-    idempotency_key_fields = ["operation", "names", "public_dir", "views", "name", "bvh", "start", "end"]
+    idempotency_key_fields = ["operation", "names", "public_dir", "views", "name", "bvh", "start", "end", "query"]
     side_effects = ["stage: copies track files into public_dir/tracks", "add: writes motion_library/ tracks and catalog.json"]
     user_visible_verification = ["Play the staged motion on a stickman first: check it loops or holds cleanly and reads at the scene's view"]
 
@@ -84,8 +88,14 @@ class MotionLibrary(BaseTool):
                 motions = mt.load_catalog()["motions"]
                 if inputs.get("category"):
                     motions = [m for m in motions if m["category"] == inputs["category"]]
-                slim = [{k: m[k] for k in ("name", "category", "description", "duration_seconds", "frames", "loopable", "views", "source")} for m in motions]
+                slim = [{k: m.get(k) for k in ("name", "category", "description", "tags", "duration_seconds", "frames", "loopable", "airborne", "travel_speed", "views", "source")} for m in motions]
                 return ToolResult(success=True, data={"motions": slim, "count": len(slim)})
+            if op == "find":
+                if not str(inputs.get("query", "")).strip():
+                    return ToolResult(success=False, error="find needs a query")
+                hits = mt.find_motions(inputs["query"], limit=int(inputs.get("limit", 8)), category=inputs.get("category"),
+                                       view=(inputs.get("views") or [None])[0], loopable=inputs.get("loopable"))
+                return ToolResult(success=True, data={"query": inputs["query"], "matches": hits, "count": len(hits)})
             if op == "validate":
                 problems = mt.validate_library()
                 return ToolResult(success=not problems, data={"problems": problems}, error="; ".join(problems) or None)
@@ -102,7 +112,7 @@ class MotionLibrary(BaseTool):
                 entry = mt.add_motion(
                     inputs["name"], inputs["bvh"], start=float(inputs.get("start", 0.0)), end=inputs.get("end"),
                     views=tuple(inputs.get("views") or mt.VIEWS), category=inputs.get("category_new", "action"),
-                    description=inputs.get("description", ""), source=inputs.get("source", ""),
+                    description=inputs.get("description", ""), source=inputs.get("source", ""), tags=inputs.get("tags"),
                     loop_search=tuple(inputs["loop_search"]) if inputs.get("loop_search") else None)
                 return ToolResult(success=True, data={"entry": entry})
             return ToolResult(success=False, error=f"Unknown operation: {op}")

@@ -90,6 +90,9 @@ stages:
       - Render runtime selection presents Remotion and HyperFrames when both are available
       - Motion requirement is preserved; FFmpeg-only fallback is not proposed for character acting
       - Sample-first plan is included before full production
+      - production_plan.taste_profile is written (skills/meta/taste-direction.md) with a specific design read
+      - artifacts/visual-style.md exists (.agents/skills/visual-style) with palette roles, layer rules, camera language, a recurring visual device, and a mood arc
+      - The distinct locations are named; a single-setting story is an explicit decision_log entry (category visual_identity)
     success_criteria:
       - Schema-valid proposal_packet
       - Selected concept includes character_count, rig_complexity, reuse_strategy, and render_runtime
@@ -189,6 +192,9 @@ stages:
     review_focus:
       - Scenes use character_scene or animation types with timed actions
       - Each scene has characters, actions, camera/framing, background, and effects
+      - Backgrounds name specific locations from the approved world plan and follow artifacts/visual-style.md
+      - Shot sizes vary; each main character has at least one close-up; the plan is not one set re-lit
+      - Distinctness check passes, meaning the backgrounds could not belong to another story
       - Scene complexity fits the approved sample and budget
     success_criteria:
       - Schema-valid scene_plan

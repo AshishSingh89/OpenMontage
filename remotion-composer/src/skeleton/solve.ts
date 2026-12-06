@@ -22,6 +22,7 @@ export type PoseSolution = {
   k: number;                       // px per art px
   torsoAngle: number; headAngle: number;
   neck: Vec; headAt: Vec; shoulder: Vec; hipJoint: Vec;
+  shoulderR: Vec; shoulderL: Vec; hipR: Vec; hipL: Vec;   // equal to shoulder / hipJoint unless layout.lateral
   armR: ArmSolution; armL: ArmSolution; legR: LegSolution; legL: LegSolution;
   groundDrop: number;              // art px to lower the hips so the lowest foot sits on the ground
 };
@@ -42,22 +43,25 @@ export const solvePose = (t: Tracks, i: number, layout: PartsLayout, legPx: numb
   const neck = add(O, upDir(tA), layout.torso, k);
   const headAt = layout.headLift ? add(neck, upDir(hdA), layout.headLift, k) : neck;
   const shoulder = add(O, upDir(tA), layout.shoulder, k);
-  const arm = (sh: string, el: string, wr: string): ArmSolution => {
+  const lat = (a: string, b: string, scale: number): number => (layout.lateral ? (P(a)[0] - (P(a)[0] + P(b)[0]) / 2) * scale : 0);
+  const shR: Vec = [shoulder[0] + lat("shR", "shL", legPx), shoulder[1]], shL: Vec = [shoulder[0] + lat("shL", "shR", legPx), shoulder[1]];
+  const arm = (sh: string, el: string, wr: string, shoulder: Vec): ArmSolution => {
     const a1 = downAngle(P(sh), P(el)), a2 = downAngle(P(el), P(wr));
     const elbow = add(shoulder, downDir(a1), layout.upperArm, k);
     return { a1, a2, elbow, wrist: add(elbow, downDir(a2), layout.foreArm, k) };
   };
   const hipJoint = add(O, [0, 1], layout.hipDrop, k);
-  const leg = (hp: string, kn: string, an: string, to: string): LegSolution => {
+  const hpR: Vec = [hipJoint[0] + lat("hpR", "hpL", legPx), hipJoint[1]], hpL: Vec = [hipJoint[0] + lat("hpL", "hpR", legPx), hipJoint[1]];
+  const leg = (hp: string, kn: string, an: string, to: string, hipJoint: Vec): LegSolution => {
     const a1 = downAngle(P(hp), P(kn)), a2 = downAngle(P(kn), P(an));
     const knee = add(hipJoint, downDir(a1), layout.thigh, k), ankle = add(knee, downDir(a2), layout.shin, k);
     const A = P(an), B = P(to);
     return { a1, a2, knee, ankle, footAngle: -deg(Math.atan2(B[1] - A[1], B[0] - A[0])) };
   };
-  const legR = leg("hpR", "knR", "anR", "toR"), legL = leg("hpL", "knL", "anL", "toL");
+  const legR = leg("hpR", "knR", "anR", "toR", hpR), legL = leg("hpL", "knL", "anL", "toL", hpL);
   return {
-    k, torsoAngle: tA, headAngle: hdA, neck, headAt, shoulder, hipJoint,
-    armR: arm("shR", "elR", "wrR"), armL: arm("shL", "elL", "wrL"), legR, legL,
+    k, torsoAngle: tA, headAngle: hdA, neck, headAt, shoulder, hipJoint, shoulderR: shR, shoulderL: shL, hipR: hpR, hipL: hpL,
+    armR: arm("shR", "elR", "wrR", shR), armL: arm("shL", "elL", "wrL", shL), legR, legL,
     groundDrop: Math.max(legR.ankle[1], legL.ankle[1]) + layout.footLift * k,
   };
 };

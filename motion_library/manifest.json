@@ -1,0 +1,1948 @@
+{
+ "_comment": "CMU mocap clip -> library motion. Rebuild: python -m tools.graphics.mocap_tracks build",
+ "motions": [
+  {
+   "name": "run",
+   "bvh": "111_23",
+   "category": "locomotion",
+   "description": "steady run, side-on, loops every stride",
+   "tags": [
+    "run",
+    "sprint",
+    "jog",
+    "chase",
+    "flee",
+    "escape",
+    "race",
+    "fast",
+    "hurry"
+   ],
+   "start": 5.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.06,
+   "loop": true,
+   "world_up": true
+  },
+  {
+   "name": "run_left",
+   "bvh": "127_11",
+   "category": "locomotion",
+   "description": "running while veering left",
+   "tags": [
+    "run",
+    "veer",
+    "turn",
+    "dodge",
+    "chase"
+   ],
+   "start": 0.1,
+   "end": 1.6,
+   "world_up": true
+  },
+  {
+   "name": "run_right",
+   "bvh": "127_09",
+   "category": "locomotion",
+   "description": "running while veering right",
+   "tags": [
+    "run",
+    "veer",
+    "turn",
+    "dodge",
+    "chase"
+   ],
+   "start": 0.1,
+   "end": 1.6,
+   "world_up": true
+  },
+  {
+   "name": "run_turn",
+   "bvh": "127_15",
+   "category": "locomotion",
+   "description": "running and turning sharply left",
+   "tags": [
+    "run",
+    "turn",
+    "corner",
+    "chase"
+   ],
+   "start": 0.1,
+   "end": 1.3,
+   "world_up": true
+  },
+  {
+   "name": "run_stop_run",
+   "bvh": "127_17",
+   "category": "locomotion",
+   "description": "runs, stops short, runs again",
+   "tags": [
+    "run",
+    "stop",
+    "halt",
+    "start",
+    "pause"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "run_jump_over",
+   "bvh": "127_25",
+   "category": "locomotion",
+   "description": "running jump over an obstacle",
+   "tags": [
+    "run",
+    "jump",
+    "leap",
+    "hurdle",
+    "obstacle",
+    "escape"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "run_dive_roll",
+   "bvh": "127_23",
+   "category": "locomotion",
+   "description": "runs, dives over and rolls, gets up running",
+   "tags": [
+    "run",
+    "dive",
+    "roll",
+    "tumble",
+    "escape",
+    "action",
+    "stunt"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "run_duck",
+   "bvh": "127_29",
+   "category": "locomotion",
+   "description": "running and ducking under something",
+   "tags": [
+    "run",
+    "duck",
+    "dodge",
+    "under",
+    "obstacle"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "run_to_sneak",
+   "bvh": "139_11",
+   "category": "locomotion",
+   "description": "slows from a run into a sneak",
+   "tags": [
+    "run",
+    "sneak",
+    "slow",
+    "stealth",
+    "transition"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "run_circles",
+   "bvh": "139_12",
+   "category": "locomotion",
+   "description": "running in a circle",
+   "tags": [
+    "run",
+    "circle",
+    "loop",
+    "chase"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.06,
+   "world_up": true
+  },
+  {
+   "name": "start_run",
+   "bvh": "143_03",
+   "category": "locomotion",
+   "description": "starts from standing into a run",
+   "tags": [
+    "run",
+    "start",
+    "begin",
+    "sprint",
+    "launch"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "walk_to_run",
+   "bvh": "127_04",
+   "category": "locomotion",
+   "description": "walks then breaks into a run",
+   "tags": [
+    "walk",
+    "run",
+    "speed",
+    "up",
+    "hurry",
+    "transition"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "march",
+   "bvh": "138_01",
+   "category": "locomotion",
+   "description": "military march, knees up, arms swinging",
+   "tags": [
+    "march",
+    "soldier",
+    "parade",
+    "army",
+    "proud"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    2.4
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "march_slow",
+   "bvh": "111_13",
+   "category": "locomotion",
+   "description": "steady march",
+   "tags": [
+    "march",
+    "soldier",
+    "parade",
+    "walk"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    2.4
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_left",
+   "bvh": "133_14",
+   "category": "locomotion",
+   "description": "walking with a turn to the left",
+   "tags": [
+    "walk",
+    "turn",
+    "left",
+    "stroll"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "walk_sideways",
+   "bvh": "111_26",
+   "category": "locomotion",
+   "description": "side-step walk, facing forward",
+   "tags": [
+    "walk",
+    "sideways",
+    "side-step",
+    "crab",
+    "shuffle"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045,
+   "world_up": true,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  {
+   "name": "walk_crouched",
+   "bvh": "136_09",
+   "category": "locomotion",
+   "description": "walking bent low, crouched",
+   "tags": [
+    "walk",
+    "crouch",
+    "low",
+    "stealth",
+    "hide",
+    "sneak"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045
+  },
+  {
+   "name": "walk_toes",
+   "bvh": "136_27",
+   "category": "locomotion",
+   "description": "tiptoe walk on the toes",
+   "tags": [
+    "walk",
+    "tiptoe",
+    "sneak",
+    "quiet",
+    "careful",
+    "stealth"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    2.4
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_zigzag",
+   "bvh": "133_24",
+   "category": "locomotion",
+   "description": "walking in a zigzag",
+   "tags": [
+    "walk",
+    "zigzag",
+    "weave",
+    "wander"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "walk_stairs_up",
+   "bvh": "111_27",
+   "category": "locomotion",
+   "description": "walks up a flight of stairs",
+   "tags": [
+    "walk",
+    "stairs",
+    "climb",
+    "up",
+    "steps",
+    "ascend"
+   ],
+   "start": 0.1,
+   "end": 11.0,
+   "world_up": true
+  },
+  {
+   "name": "ladder",
+   "bvh": "143_37",
+   "category": "locomotion",
+   "description": "climbs up and back down a ladder",
+   "tags": [
+    "climb",
+    "ladder",
+    "up",
+    "down",
+    "rungs"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "hop_scotch",
+   "bvh": "143_31",
+   "category": "locomotion",
+   "description": "hopscotch hops and jumps",
+   "tags": [
+    "hop",
+    "jump",
+    "play",
+    "children",
+    "game",
+    "playful"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "jump_two_feet",
+   "bvh": "124_11",
+   "category": "locomotion",
+   "description": "two-foot jump from standing, repeated",
+   "tags": [
+    "jump",
+    "hop",
+    "leap",
+    "two_feet",
+    "vertical"
+   ],
+   "start": 0.5,
+   "end": 5.0,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "jump_sideways",
+   "bvh": "141_05",
+   "category": "locomotion",
+   "description": "jump to the side",
+   "tags": [
+    "jump",
+    "sideways",
+    "dodge",
+    "leap"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  {
+   "name": "jump_pump",
+   "bvh": "134_05",
+   "category": "locomotion",
+   "description": "energetic pumping jump",
+   "tags": [
+    "jump",
+    "pump",
+    "excited",
+    "celebrate",
+    "energetic"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "step_over",
+   "bvh": "113_22",
+   "category": "locomotion",
+   "description": "steps over a low obstacle",
+   "tags": [
+    "step",
+    "over",
+    "obstacle",
+    "walk",
+    "cross"
+   ],
+   "start": 0.1,
+   "end": 8.0,
+   "world_up": true
+  },
+  {
+   "name": "walk_cat",
+   "bvh": "137_04",
+   "category": "character",
+   "description": "cat-like walk, lithe and quiet",
+   "tags": [
+    "walk",
+    "cat",
+    "animal",
+    "sneak",
+    "lithe",
+    "playful"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.02
+  },
+  {
+   "name": "walk_chicken",
+   "bvh": "137_08",
+   "category": "character",
+   "description": "chicken walk, head bobbing, bent elbows",
+   "tags": [
+    "walk",
+    "chicken",
+    "bird",
+    "animal",
+    "silly",
+    "comedy"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045
+  },
+  {
+   "name": "walk_dinosaur",
+   "bvh": "137_12",
+   "category": "character",
+   "description": "heavy dinosaur stomp",
+   "tags": [
+    "walk",
+    "dinosaur",
+    "monster",
+    "stomp",
+    "heavy",
+    "big",
+    "animal",
+    "comedy"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045
+  },
+  {
+   "name": "walk_drunk",
+   "bvh": "137_16",
+   "category": "character",
+   "description": "drunk stagger",
+   "tags": [
+    "walk",
+    "drunk",
+    "stagger",
+    "sway",
+    "comedy",
+    "wobbly",
+    "tipsy"
+   ],
+   "start": 5.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_teen",
+   "bvh": "137_20",
+   "category": "character",
+   "description": "gangly teenager slouch walk",
+   "tags": [
+    "walk",
+    "teen",
+    "gangly",
+    "slouch",
+    "awkward",
+    "casual"
+   ],
+   "start": 5.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_graceful",
+   "bvh": "137_24",
+   "category": "character",
+   "description": "graceful lady glide",
+   "tags": [
+    "walk",
+    "graceful",
+    "elegant",
+    "lady",
+    "queen",
+    "dignified",
+    "calm"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_old_man",
+   "bvh": "137_33",
+   "category": "character",
+   "description": "slow old man walk, hunched",
+   "tags": [
+    "walk",
+    "old_man",
+    "elderly",
+    "slow",
+    "hunched",
+    "tired",
+    "weak"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045
+  },
+  {
+   "name": "walk_confident",
+   "bvh": "137_38",
+   "category": "character",
+   "description": "confident swaying walk",
+   "tags": [
+    "walk",
+    "confident",
+    "sway",
+    "catwalk",
+    "proud",
+    "cool"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045
+  },
+  {
+   "name": "walk_strong",
+   "bvh": "137_42",
+   "category": "character",
+   "description": "strong man swagger, chest out",
+   "tags": [
+    "walk",
+    "strong",
+    "hero",
+    "warrior",
+    "brave",
+    "swagger",
+    "confident",
+    "proud"
+   ],
+   "start": 3.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_mickey",
+   "bvh": "120_17",
+   "category": "character",
+   "description": "bouncy cartoon-style walk",
+   "tags": [
+    "walk",
+    "cartoon",
+    "bouncy",
+    "happy",
+    "playful",
+    "cheerful"
+   ],
+   "start": 5.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_wounded",
+   "bvh": "139_19",
+   "category": "character",
+   "description": "limps on a hurt leg",
+   "tags": [
+    "walk",
+    "wounded",
+    "limp",
+    "hurt",
+    "injured",
+    "pain",
+    "weak"
+   ],
+   "start": 3.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_zombie",
+   "bvh": "120_22",
+   "category": "character",
+   "description": "zombie shamble, arms forward",
+   "tags": [
+    "walk",
+    "zombie",
+    "shamble",
+    "undead",
+    "monster",
+    "scary",
+    "stiff"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    2.4
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_robot",
+   "bvh": "120_21",
+   "category": "character",
+   "description": "stiff robot walk",
+   "tags": [
+    "walk",
+    "robot",
+    "stiff",
+    "mechanical",
+    "machine"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    2.4
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_gorilla",
+   "bvh": "120_02",
+   "category": "character",
+   "description": "gorilla lumber, arms swinging low",
+   "tags": [
+    "walk",
+    "gorilla",
+    "ape",
+    "monkey",
+    "animal",
+    "heavy",
+    "lumber",
+    "hanuman"
+   ],
+   "start": 5.0,
+   "loop_search": [
+    0.6,
+    4.5
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "walk_mope",
+   "bvh": "111_14",
+   "category": "character",
+   "description": "dejected mope, head down",
+   "tags": [
+    "walk",
+    "sad",
+    "mope",
+    "dejected",
+    "sulk",
+    "down",
+    "lonely",
+    "tired"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.6,
+    2.4
+   ],
+   "min_motion": 0.045,
+   "world_up": true
+  },
+  {
+   "name": "sneak",
+   "bvh": "139_29",
+   "category": "character",
+   "description": "sneaking low and slow",
+   "tags": [
+    "sneak",
+    "stealth",
+    "quiet",
+    "creep",
+    "spy",
+    "hide",
+    "careful"
+   ],
+   "start": 2.0,
+   "world_up": true,
+   "end": 10.0,
+   "loop": false
+  },
+  {
+   "name": "sneak_sideways",
+   "bvh": "139_14",
+   "category": "character",
+   "description": "side-steps sneaking along a wall",
+   "tags": [
+    "sneak",
+    "sideways",
+    "stealth",
+    "wall",
+    "hide",
+    "spy"
+   ],
+   "start": 2.0,
+   "world_up": true,
+   "end": 10.0,
+   "loop": false,
+   "views": [
+    "side",
+    "front"
+   ]
+  },
+  {
+   "name": "sneak_tiptoe",
+   "bvh": "143_41",
+   "category": "character",
+   "description": "tiptoe sneak",
+   "tags": [
+    "sneak",
+    "tiptoe",
+    "stealth",
+    "quiet",
+    "creep"
+   ],
+   "start": 1.5,
+   "loop_search": [
+    0.7,
+    3.0
+   ],
+   "min_motion": 0.02,
+   "world_up": true
+  },
+  {
+   "name": "sit_chair",
+   "bvh": "113_15",
+   "category": "action",
+   "description": "sits down on a chair then gets up",
+   "tags": [
+    "sit",
+    "chair",
+    "seat",
+    "stand",
+    "rest",
+    "wait"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "sit_stool",
+   "bvh": "143_19",
+   "category": "action",
+   "description": "sits on a stool then stands",
+   "tags": [
+    "sit",
+    "stool",
+    "seat",
+    "stand",
+    "rest",
+    "wait"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "get_up_floor",
+   "bvh": "111_06",
+   "category": "action",
+   "description": "gets up from the floor",
+   "tags": [
+    "get_up",
+    "floor",
+    "fall",
+    "recover",
+    "stand",
+    "rise"
+   ],
+   "start": 0.1,
+   "end": 12.0,
+   "world_up": true
+  },
+  {
+   "name": "get_up_chair",
+   "bvh": "111_09",
+   "category": "action",
+   "description": "stands up out of a chair",
+   "tags": [
+    "get_up",
+    "chair",
+    "stand",
+    "rise",
+    "leave"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "lie_down",
+   "bvh": "111_12",
+   "category": "action",
+   "description": "lies down on the ground",
+   "tags": [
+    "lie",
+    "lay",
+    "down",
+    "sleep",
+    "rest",
+    "ground"
+   ],
+   "start": 0.1,
+   "end": 13.0,
+   "world_up": true
+  },
+  {
+   "name": "roll_over",
+   "bvh": "111_21",
+   "category": "action",
+   "description": "rolls over on the ground",
+   "tags": [
+    "roll",
+    "ground",
+    "tumble",
+    "lie"
+   ],
+   "start": 0.1,
+   "end": 18.0,
+   "world_up": true
+  },
+  {
+   "name": "crawl",
+   "bvh": "111_03",
+   "category": "action",
+   "description": "crawls on hands and knees",
+   "tags": [
+    "crawl",
+    "hands",
+    "knees",
+    "low",
+    "ground",
+    "baby"
+   ],
+   "start": 0.1,
+   "end": 12.0,
+   "world_up": true
+  },
+  {
+   "name": "walk_crawl",
+   "bvh": "133_01",
+   "category": "action",
+   "description": "walks, drops to a crawl and crawls on",
+   "tags": [
+    "crawl",
+    "walk",
+    "drop",
+    "low",
+    "ground"
+   ],
+   "start": 0.1,
+   "end": 11.0,
+   "world_up": true
+  },
+  {
+   "name": "duck_under",
+   "bvh": "134_01",
+   "category": "action",
+   "description": "ducks under something while moving",
+   "tags": [
+    "duck",
+    "under",
+    "dodge",
+    "low",
+    "obstacle"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "duck",
+   "bvh": "139_09",
+   "category": "action",
+   "description": "ducks and stands back up",
+   "tags": [
+    "duck",
+    "dodge",
+    "low",
+    "hide",
+    "cover"
+   ],
+   "start": 0.1,
+   "end": 8.0,
+   "world_up": true
+  },
+  {
+   "name": "pick_up",
+   "bvh": "111_17",
+   "category": "action",
+   "description": "bends and picks an object up",
+   "tags": [
+    "pick",
+    "up",
+    "grab",
+    "bend",
+    "lift",
+    "take",
+    "object"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "pick_up_box",
+   "bvh": "143_11",
+   "category": "action",
+   "description": "walks up, picks up a box",
+   "tags": [
+    "pick",
+    "up",
+    "box",
+    "lift",
+    "carry",
+    "take",
+    "object"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "carry",
+   "bvh": "111_36",
+   "category": "action",
+   "description": "walks carrying something",
+   "tags": [
+    "carry",
+    "walk",
+    "hold",
+    "load",
+    "package"
+   ],
+   "start": 1.5,
+   "world_up": true,
+   "loop_search": [
+    0.6,
+    3.0
+   ],
+   "min_motion": 0.045,
+   "loop": true
+  },
+  {
+   "name": "throw",
+   "bvh": "111_33",
+   "category": "action",
+   "description": "throws an object overarm",
+   "tags": [
+    "throw",
+    "hurl",
+    "toss",
+    "overarm",
+    "launch"
+   ],
+   "start": 0.1,
+   "end": 8.0,
+   "world_up": true
+  },
+  {
+   "name": "throw_catch",
+   "bvh": "141_11",
+   "category": "action",
+   "description": "throws and catches a ball",
+   "tags": [
+    "throw",
+    "catch",
+    "toss",
+    "ball",
+    "play"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "football_throw",
+   "bvh": "143_22",
+   "category": "action",
+   "description": "catches and throws a football",
+   "tags": [
+    "throw",
+    "catch",
+    "football",
+    "pass",
+    "sport"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "pitch",
+   "bvh": "124_01",
+   "category": "sport",
+   "description": "baseball pitch wind-up and throw",
+   "tags": [
+    "pitch",
+    "throw",
+    "baseball",
+    "sport",
+    "wind_up"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "bat_swing",
+   "bvh": "124_07",
+   "category": "sport",
+   "description": "baseball swing",
+   "tags": [
+    "swing",
+    "bat",
+    "baseball",
+    "hit",
+    "sport"
+   ],
+   "start": 0.1,
+   "end": 8.0,
+   "world_up": true
+  },
+  {
+   "name": "basketball_shoot",
+   "bvh": "124_03",
+   "category": "sport",
+   "description": "basketball set shot",
+   "tags": [
+    "basketball",
+    "shoot",
+    "shot",
+    "ball",
+    "sport"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "free_throw",
+   "bvh": "124_04",
+   "category": "sport",
+   "description": "basketball free throw",
+   "tags": [
+    "basketball",
+    "free_throw",
+    "shoot",
+    "ball",
+    "sport"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "jump_shot",
+   "bvh": "124_05",
+   "category": "sport",
+   "description": "basketball jump shot",
+   "tags": [
+    "basketball",
+    "jump",
+    "shoot",
+    "ball",
+    "sport",
+    "leap"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "lay_up",
+   "bvh": "124_06",
+   "category": "sport",
+   "description": "basketball lay-up",
+   "tags": [
+    "basketball",
+    "layup",
+    "run",
+    "jump",
+    "shoot",
+    "sport"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  },
+  {
+   "name": "frisbee",
+   "bvh": "124_09",
+   "category": "sport",
+   "description": "frisbee throw",
+   "tags": [
+    "frisbee",
+    "throw",
+    "disc",
+    "toss",
+    "sport"
+   ],
+   "start": 0.1,
+   "end": 10.0,
+   "world_up": true
+  },
+  {
+   "name": "underhand_toss",
+   "bvh": "124_12",
+   "category": "sport",
+   "description": "underhand toss",
+   "tags": [
+    "toss",
+    "throw",
+    "underhand",
+    "gentle",
+    "give"
+   ],
+   "start": 0.1,
+   "end": 8.0,
+   "world_up": true
+  },
+  {
+   "name": "kick",
+   "bvh": "143_24",
+   "category": "combat",
+   "description": "kicks",
+   "tags": [
+    "kick",
+    "strike",
+    "fight",
+    "martial",
+    "combat",
+    "attack"
+   ],
+   "start": 0.1,
+   "end": 6.0,
+   "world_up": true
+  },
+  {
+   "name": "front_kick",
+   "bvh": "135_04",
+   "category": "combat",
+   "description": "karate front kick",
+   "tags": [
+    "kick",
+    "front",
+    "karate",
+    "martial_arts",
+    "fight",
+    "combat"
+   ],
+   "start": 0.1,
+   "end": 9.0,
+   "world_up": true
+  },
+  {
+   "name": "round_kick",
+   "bvh": "135_07",
+   "category": "combat",
+   "description": "karate roundhouse kick",
+   "tags": [
+    "kick",
+    "roundhouse",
+    "karate",
+    "martial_arts",
+    "fight",
+    "combat",
+    "spin"
+   ],
+   "start": 0.1,
+   "end": 9.0,
+   "world_up": true
+  },
+  {
+   "name": "side_kick",
+   "bvh": "135_11",
+   "category": "combat",
+   "description": "karate side kick",
+   "tags": [
+    "kick",
+    "side",
+    "karate",
+    "martial_arts",
+    "fight",
+    "combat"
+   ],
+   "start": 0.1,
+   "end": 10.0,
+   "world_up": true
+  },
+  {
+   "name": "punch_combo",
+   "bvh": "143_23",
+   "category": "combat",
+   "description": "repeated punching",
+   "tags": [
+    "punch",
+    "strike",
+    "fight",
+    "boxing",
+    "combat",
+    "attack"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "punch_kick",
+   "bvh": "111_19",
+   "category": "combat",
+   "description": "punch then kick",
+   "tags": [
+    "punch",
+    "kick",
+    "fight",
+    "combat",
+    "attack",
+    "combo"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "punch_kick_fast",
+   "bvh": "141_14",
+   "category": "combat",
+   "description": "quick punch and kick",
+   "tags": [
+    "punch",
+    "kick",
+    "fight",
+    "combat",
+    "attack",
+    "fast"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "karate_form",
+   "bvh": "135_01",
+   "category": "combat",
+   "description": "karate form (kata), many strikes and blocks",
+   "tags": [
+    "karate",
+    "kata",
+    "martial_arts",
+    "combat",
+    "block",
+    "strike",
+    "training"
+   ],
+   "start": 0.1,
+   "end": 16.0,
+   "world_up": true
+  },
+  {
+   "name": "draw_weapon",
+   "bvh": "139_05",
+   "category": "combat",
+   "description": "pulls out a weapon and aims",
+   "tags": [
+    "draw",
+    "gun",
+    "weapon",
+    "pull",
+    "aim",
+    "threaten"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "push_turn",
+   "bvh": "134_06",
+   "category": "action",
+   "description": "pushes while turning",
+   "tags": [
+    "push",
+    "shove",
+    "turn",
+    "effort"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "sweep",
+   "bvh": "143_28",
+   "category": "action",
+   "description": "sweeping with a broom",
+   "tags": [
+    "sweep",
+    "broom",
+    "clean",
+    "chore",
+    "push"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "wash_window",
+   "bvh": "143_26",
+   "category": "action",
+   "description": "wiping a window",
+   "tags": [
+    "wash",
+    "wipe",
+    "window",
+    "clean",
+    "chore"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "curtsey",
+   "bvh": "111_04",
+   "category": "gesture",
+   "description": "polite curtsey or bow",
+   "tags": [
+    "curtsey",
+    "bow",
+    "greet",
+    "polite",
+    "respect",
+    "royal"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "shrug",
+   "bvh": "111_25",
+   "category": "gesture",
+   "description": "shrug, not sure",
+   "tags": [
+    "shrug",
+    "unsure",
+    "confused",
+    "dont_know",
+    "whatever"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "wave_slow",
+   "bvh": "143_25",
+   "category": "gesture",
+   "description": "friendly waving",
+   "tags": [
+    "wave",
+    "greet",
+    "hello",
+    "goodbye",
+    "friendly"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "high_five",
+   "bvh": "141_22",
+   "category": "gesture",
+   "description": "high five",
+   "tags": [
+    "high_five",
+    "celebrate",
+    "greet",
+    "success"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "peekaboo",
+   "bvh": "111_16",
+   "category": "gesture",
+   "description": "peek-a-boo",
+   "tags": [
+    "peekaboo",
+    "hide",
+    "surprise",
+    "playful",
+    "comedy"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "stretch_yawn",
+   "bvh": "111_32",
+   "category": "gesture",
+   "description": "stretches and yawns",
+   "tags": [
+    "stretch",
+    "yawn",
+    "tired",
+    "wake",
+    "sleepy"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "look_around",
+   "bvh": "139_01",
+   "category": "gesture",
+   "description": "looks around",
+   "tags": [
+    "look",
+    "around",
+    "search",
+    "watch",
+    "curious"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "give_directions",
+   "bvh": "139_25",
+   "category": "gesture",
+   "description": "points out directions",
+   "tags": [
+    "point",
+    "direction",
+    "show",
+    "explain",
+    "tell"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "stand_idle",
+   "bvh": "111_28",
+   "category": "idle",
+   "description": "standing still, breathing, small shifts",
+   "tags": [
+    "idle",
+    "stand",
+    "wait",
+    "still"
+   ],
+   "start": 2.0,
+   "end": 14.0,
+   "loop_search": [
+    2.0,
+    6.0
+   ],
+   "world_up": true
+  },
+  {
+   "name": "shift_weight",
+   "bvh": "139_02",
+   "category": "idle",
+   "description": "shifts weight foot to foot",
+   "tags": [
+    "idle",
+    "shift",
+    "wait",
+    "impatient",
+    "stand"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "wait",
+   "bvh": "141_20",
+   "category": "idle",
+   "description": "waits, standing",
+   "tags": [
+    "wait",
+    "idle",
+    "stand",
+    "patient"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "cast_spell",
+   "bvh": "120_03",
+   "views": ["side", "front"],
+   "category": "gesture",
+   "description": "cartoon wizard casts a spell",
+   "tags": [
+    "spell",
+    "magic",
+    "cast",
+    "wizard",
+    "power",
+    "arms"
+   ],
+   "start": 0.1,
+   "end": 12.0,
+   "world_up": true
+  },
+  {
+   "name": "conduct",
+   "bvh": "120_04",
+   "views": ["side", "front"],
+   "category": "gesture",
+   "description": "conducts an orchestra",
+   "tags": [
+    "conduct",
+    "music",
+    "orchestra",
+    "arms"
+   ],
+   "start": 0.1,
+   "end": 12.0,
+   "world_up": true
+  },
+  {
+   "name": "surprised",
+   "bvh": "120_15",
+   "category": "gesture",
+   "description": "cartoon surprise",
+   "tags": [
+    "surprised",
+    "shock",
+    "startled",
+    "react",
+    "jump"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "alien_turn",
+   "bvh": "120_01",
+   "category": "gesture",
+   "description": "exaggerated turn",
+   "tags": [
+    "turn",
+    "spin",
+    "silly",
+    "comedy"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "dance",
+   "bvh": "111_05",
+   "views": ["side", "front"],
+   "category": "dance",
+   "description": "freestyle dance",
+   "tags": [
+    "dance",
+    "move",
+    "party",
+    "celebrate"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "dance_twist",
+   "bvh": "141_12",
+   "views": ["side", "front"],
+   "category": "dance",
+   "description": "the twist",
+   "tags": [
+    "dance",
+    "twist",
+    "party",
+    "fun"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "dance_chicken",
+   "bvh": "143_34",
+   "category": "dance",
+   "description": "chicken dance",
+   "tags": [
+    "dance",
+    "chicken",
+    "silly",
+    "comedy",
+    "party"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "dance_macarena",
+   "bvh": "143_35",
+   "category": "dance",
+   "description": "macarena",
+   "tags": [
+    "dance",
+    "macarena",
+    "party",
+    "fun"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "dance_mickey",
+   "bvh": "120_05",
+   "category": "dance",
+   "description": "bouncy cartoon dance",
+   "tags": [
+    "dance",
+    "cartoon",
+    "bouncy",
+    "happy",
+    "party"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "ring_rosie",
+   "bvh": "111_20",
+   "category": "dance",
+   "description": "ring around the rosie circle game",
+   "tags": [
+    "dance",
+    "circle",
+    "game",
+    "children",
+    "play",
+    "rosie"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "airplane",
+   "bvh": "143_36",
+   "category": "gesture",
+   "description": "arms out like an airplane",
+   "tags": [
+    "airplane",
+    "arms",
+    "fly",
+    "play",
+    "children"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "yoga",
+   "bvh": "111_38",
+   "views": ["side", "front"],
+   "category": "idle",
+   "description": "yoga poses",
+   "tags": [
+    "yoga",
+    "stretch",
+    "balance",
+    "calm",
+    "meditate",
+    "pose"
+   ],
+   "start": 0.1,
+   "end": 20.0,
+   "world_up": true
+  },
+  {
+   "name": "ballet_pirouette",
+   "bvh": "05_02",
+   "views": ["side", "front"],
+   "category": "dance",
+   "description": "ballet with expressive arms and a pirouette",
+   "tags": [
+    "dance",
+    "ballet",
+    "pirouette",
+    "spin",
+    "graceful"
+   ],
+   "start": 0.1,
+   "world_up": true
+  },
+  {
+   "name": "ballet_jete",
+   "bvh": "05_06",
+   "category": "dance",
+   "description": "ballet pirouettes and jetes",
+   "tags": [
+    "dance",
+    "ballet",
+    "jete",
+    "leap",
+    "spin",
+    "graceful"
+   ],
+   "start": 0.1,
+   "airborne": true,
+   "world_up": true
+  }
+ ],
+ "retag": {
+  "walk": {
+   "tags": [
+    "walk",
+    "stroll",
+    "normal",
+    "neutral",
+    "travel",
+    "loop",
+    "side_on"
+   ]
+  },
+  "wave": {
+   "tags": [
+    "wave",
+    "greet",
+    "hello",
+    "goodbye",
+    "friendly",
+    "arm"
+   ]
+  },
+  "punch": {
+   "tags": [
+    "punch",
+    "strike",
+    "fight",
+    "combat",
+    "attack",
+    "hit"
+   ]
+  },
+  "climb": {
+   "tags": [
+    "climb",
+    "ascend",
+    "wall",
+    "rope",
+    "hand_over_hand"
+   ]
+  },
+  "pull": {
+   "tags": [
+    "pull",
+    "tug",
+    "heave",
+    "rope",
+    "drag",
+    "effort"
+   ]
+  },
+  "knee_lift": {
+   "tags": [
+    "knee_lift",
+    "march",
+    "step",
+    "raise_leg",
+    "exercise"
+   ]
+  },
+  "jump": {
+   "tags": [
+    "jump",
+    "leap",
+    "hop",
+    "airborne",
+    "vertical"
+   ]
+  },
+  "slide": {
+   "tags": [
+    "slide",
+    "skid",
+    "glide",
+    "sidestep"
+   ]
+  },
+  "lean": {
+   "tags": [
+    "lean",
+    "tilt",
+    "dodge",
+    "sway",
+    "balance"
+   ]
+  },
+  "back_slide": {
+   "tags": [
+    "back_slide",
+    "retreat",
+    "backward",
+    "step_back",
+    "slide"
+   ]
+  },
+  "fly_takeoff": {
+   "tags": [
+    "fly",
+    "flight",
+    "takeoff",
+    "launch",
+    "superhero",
+    "hanuman",
+    "sky",
+    "lift_off"
+   ]
+  },
+  "fly_cruise": {
+   "tags": [
+    "fly",
+    "flight",
+    "cruise",
+    "glide",
+    "superhero",
+    "hanuman",
+    "sky",
+    "soar",
+    "loop"
+   ]
+  },
+  "fly_land": {
+   "tags": [
+    "fly",
+    "flight",
+    "land",
+    "landing",
+    "touchdown",
+    "superhero",
+    "hanuman",
+    "descend"
+   ]
+  }
+ }
+}

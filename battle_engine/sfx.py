@@ -6,7 +6,7 @@ import numpy as np
 SR = 44100
 scn = json.load(open(sys.argv[1])); c = json.load(open(sys.argv[2])); out = sys.argv[3]
 DUR = scn["meta"]["duration"]; A = scn["audio"]["sfx"]
-L = np.zeros(DUR * SR + SR); R = np.zeros_like(L)
+L = np.zeros(int(DUR * SR) + SR); R = np.zeros_like(L)
 rng = np.random.default_rng(A.get("seed", 7))
 
 def lp(x, fc):
@@ -66,6 +66,25 @@ def op_deaths():
     for d in c["deaths"]:
         k = round(d * 8) / 8; bins[k] = bins.get(k, 0) + 1
     for b, n in bins.items(): put(b, pop(), min(0.07 * np.sqrt(n), 0.25), rng.uniform(-.6, .6))
+LIB = __import__("pathlib").Path(__file__).resolve().parents[1] / "sfx_library" / "battle"
+def lib(kind):
+    """a supplied sound for this kind (impact, slash, death): sfx_library/battle/<kind>*.wav, picked at random; None if there is none"""
+    fs = sorted(LIB.glob(kind + "*.wav")) if LIB.exists() else []
+    if not fs: return None
+    w = wave.open(str(fs[rng.integers(len(fs))])); n = w.getnframes(); x = np.frombuffer(w.readframes(n), "<i2").astype(float) / 32768; ch = w.getnchannels(); sr = w.getframerate()
+    x = x.reshape(-1, ch).mean(1) if ch > 1 else x
+    return np.interp(np.arange(int(len(x) * SR / sr)) / SR * sr, np.arange(len(x)), x) if sr != SR else x
+def play(kind, t, g, pan=0.0):
+    x = lib(kind)
+    if x is None:   # nothing supplied yet: a synthesised stand-in
+        def add(a, b): n = max(len(a), len(b)); return np.pad(a, (0, n - len(a))) + np.pad(b, (0, n - len(b)))
+        x = {"impact": lambda: add(boom(0.9) * 0.8, bp(noise(0.4), 500, 5000) * np.exp(-tt(0.4) / 0.08) * 0.8), "slash": lambda: add(whoosh(0.35) * 1.6, clang(1400, 0.6) * 0.4), "death": lambda: add(boom(1.6) * 0.7, bell(110, 1.6) * 0.3)}[kind]()
+    put(t, x / (np.max(np.abs(x)) + 1e-9), g, pan)
+def op_strikes():
+    kinds = {"slam": ["impact"], "parry": ["slash"], "spear": ["slash", "impact"], "smite": ["impact"], "ricochet": ["slash"], "crit": ["impact"]}
+    for t0, imp in c.get("strikes", []):
+        for k in kinds.get(imp, ["impact"]): play(k, t0, 0.55 if k == "impact" else 0.5)
+    for t0 in c.get("falls", []): play("death", t0 + 0.1, 0.6)
 def op_duels():
     for D in c["duels"]:
         put(D["t0"] - 1.1, boom(1.6), 0.5); put(D["t0"] - 0.3, whoosh(0.7) * np.linspace(0.2, 1, int(0.7 * SR)), 0.25)
@@ -94,7 +113,7 @@ def tref(v): return c["T"][int(v[1])] if isinstance(v, str) else v   # "T0", "T1
 
 for it in A["track"]:
     op = it["op"]
-    if op in ("arrows", "rally", "booms", "deaths", "duels"): globals()["op_" + op]()
+    if op in ("arrows", "rally", "booms", "deaths", "duels", "strikes"): globals()["op_" + op]()
     elif op == "conch": put(it["t"], conch(it["f"], it.get("d", 3.2)), it["g"], it.get("pan", 0))
     elif op == "boom": put(tref(it["t"]), boom(it.get("d", 1.8)), it["g"], it.get("pan", 0))
     elif op == "bell": put(tref(it["t"]), bell(it["f"], it.get("d", 4.0)), it["g"], it.get("pan", 0))
@@ -102,7 +121,7 @@ for it in A["track"]:
     elif op == "swell": swell(it["t0"], it["t1"], it["g"])
     else: raise SystemExit("unknown sfx op: " + op)
 
-M = np.stack([L, R], 1)[:DUR * SR]; M = np.tanh(M * 1.4) / np.tanh(1.4)
+M = np.stack([L, R], 1)[:int(DUR * SR)]; M = np.tanh(M * 1.4) / np.tanh(1.4)
 M[:SR] *= np.linspace(0, 1, SR)[:, None]; M[-int(2 * SR):] *= np.linspace(1, 0, int(2 * SR))[:, None]
 M = M / np.max(np.abs(M)) * 0.89 * A.get("gain", 0.75)
 w = wave.open(out, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((M * 32767).astype("<i2").tobytes()); w.close(); print("sfx ok", out)

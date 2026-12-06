@@ -11,7 +11,7 @@ import { setRes, createFrame, clearFrame, painterFor, posed, posedParts, poseAt,
 // env: NOTEXT=1 (no baked text, for the Remotion overlay)  META=<file> (per-frame labels/counts)  CUES=<file> (audio cues)
 const SCEN = process.argv[2]; if (!SCEN) { console.error("usage: node engine.mjs <scenario.json> <out.mp4>"); process.exit(1); }
 const S = JSON.parse(readFileSync(SCEN, "utf8"));
-const K = +(process.env.AK_K ?? S.meta.k ?? 2); setRes({ k: K });
+const K = +(process.env.AK_K ?? S.meta.k ?? 2); const FXDOT = +(process.env.AK_DOT ?? S.meta.fxDot ?? 0.34); setRes({ k: K, dot: FXDOT });   // dot: the effects' single-pixel stamps (sparks, specks, hairlines) are this fraction of a cell, so impacts read finer
 const NOTEXT = process.env.NOTEXT === "1";
 const W = S.meta.width, H = S.meta.height, BW = W * K, BH = H * K, FPS = S.meta.fps, DUR = S.meta.duration;
 const OUT = process.argv[3] || "out.mp4";
@@ -31,35 +31,48 @@ async function load(id, options) {
 console.error("loading effects...");
 const E = {
   spark: await load("impacts/hit-spark"), crit: await load("impacts/crit-hit"), parry: await load("impacts/parry"),
-  plasma: await load("explosions/plasma-explosion"), sun: await load("holy/sunburst"), burst: await load("pickups/collect-burst"),
+  plasma: await load("explosions/plasma-explosion"), slam: await load("impacts/ground-slam"), blunt: await load("impacts/blunt-hit"), smite: await load("holy/smite"), ricochet: await load("impacts/ricochet"), shield: await load("impacts/shield-block"), slash: await load("melee/sword-slash"), thrust: await load("melee/thrust"), bolt: await load("lightning/lightning-strike"), soul: await load("spawn/soul-rise"), shatter: await load("spawn/shatter-death"), sun: await load("holy/sunburst"), burst: await load("pickups/collect-burst"),
+  hammer: await load("melee/hammer-smash"), cleave: await load("melee/heavy-cleave"), land: await load("impacts/heavy-landing"), dirt: await load("explosions/dirt-explosion"), clap: await load("lightning/thunderclap"),
 };
 
 // ---- colours: Pandavas gold, Kauravas crimson
 const ARMY = S.armies;
+// ---- AK sprite sets for the generals' shots: arrow volleys (1-3 arrows, army colours) and the special volley, per distance bucket
+const GEN = !!S.meta.generalsOnly, ASC = +(process.env.ASC ?? 0.2);
+const hexc = (c) => "#" + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
+const DB = [30, 45, 65, 90, 120, 150], bucket = (L) => DB.reduce((b, d) => (Math.abs(d - L) < Math.abs(b - L) ? d : b), DB[0]);
+const AVs = {}, SPs = {};
+if (GEN) {
+  for (const army of [0, 1]) { const a = ARMY[army], pal = [hexc(a.c.map((v) => v * 0.45)), hexc(a.c), hexc(a.hi), "#ffffff"]; for (const n of [1, 2, 3]) for (const d of DB) AVs[`${army}_${n}_${d}`] = { ...(await load("custom/arrow-volley", { n, dist: d, palette: pal, seed: 3 + n, wind: "#1a1626" })), d }; }
+  for (const d of DB) SPs[d] = { ...(await load("custom/special-volley", { dist: d })), d };
+}
 
 // ---- formations: shapes, heroes and tiers all come from the scenario
 const SP = S.layout.spacing;
 const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
-const shapeTest = (sh) => sh.type === "polygon" ? (x, y) => inPoly(sh.points, x, y)
+const shapeTest = (sh) => sh.type === "union" ? (() => { const fs = sh.shapes.map(shapeTest); return (x, y) => fs.some((f) => f(x, y)); })()
+  : sh.type === "annulus" ? (x, y) => { const r = Math.hypot(x - sh.center[0], y - sh.center[1]); return r >= sh.r0 && r <= sh.r1; }
+  : sh.type === "ellipse" ? (x, y) => ((x - sh.center[0]) / sh.rx) ** 2 + ((y - sh.center[1]) / sh.ry) ** 2 <= 1
+  : sh.type === "polygon" ? (x, y) => inPoly(sh.points, x, y)
   : sh.type === "disc" ? (x, y) => { const r = Math.hypot(x - sh.center[0], y - sh.center[1]); return r <= sh.radius && !(sh.rings ?? []).some((g) => Math.abs(r - g.r) <= g.gap); }
   : sh.type === "rect" ? (x, y) => x >= sh.x0 && x <= sh.x1 && y >= sh.y0 && y <= sh.y1 : (() => { throw new Error("unknown shape " + sh.type); })();
 const PRIMES = S.heroes.map((h) => ({ ...h, minor: h.tier === "minor" }));
 const SUPER = new Set(PRIMES.filter((p) => S.tiers[p.tier].shape === "chariot").map((p) => p.id));
 const P = Object.fromEntries(PRIMES.map((p) => [p.id, p]));
 const units = [];
-function layout(army, inside) {
-  const cand = [], g = S.layout;
-  for (let y = g.y0; y < g.y1; y += SP) for (let x = g.x0; x < g.x1; x += SP) {
+function layout(army, inside, f) {
+  const cand = [], g = S.layout, sp = f.spacing ?? SP, clear = f.heroClear ?? g.heroClear;
+  for (let y = g.y0; y < g.y1; y += sp) for (let x = g.x0; x < g.x1; x += sp) {
     if (!inside(x, y)) continue;
-    if (PRIMES.some((p) => Math.hypot(p.x - x, p.y - y) < g.heroClear)) continue;
-    cand.push([x, y]);
+    if (PRIMES.some((p) => Math.hypot(p.x - x, p.y - y) < clear)) continue;
+    cand.push([x, y, f.edge && !(inside(x - sp, y) && inside(x + sp, y) && inside(x, y - sp) && inside(x, y + sp))]);
   }
-  cand.forEach(([x, y], i) => {
-    const h = hash(i * 0.77 + army * 13), side = hash(i + 3) > 0.5 ? 1 : -1;
-    units.push({ army, sx: x, sy: y, side, m0: 0.8 + h * 3.0, td: Infinity, shade: 0.85 + hash(i + 5) * 0.25 });
+  cand.forEach(([x, y, edge], i) => {
+    const h = hash(i * 0.77 + army * 13 + (f.seed ?? 0)), side = hash(i + 3) > 0.5 ? 1 : -1;
+    units.push({ army, sx: x, sy: y, side, m0: 0.8 + h * 3.0, td: Infinity, shade: 0.85 + hash(i + 5) * 0.25, size: f.size ?? 1, col: f.col, edge });
   });
 }
-for (const f of S.formations) layout(f.army, shapeTest(f.shape));
+for (const f of S.formations) layout(f.army, shapeTest(f.shape), f);
 const START = [units.filter((u) => u.army === 0).length + PRIMES.filter((p) => !p.army).length, units.filter((u) => u.army === 1).length + PRIMES.filter((p) => p.army).length];
 // platoons: every pixel follows the hero nearest to it in the formation
 for (const u of units) { let best = null, bd = 1e9; for (const p of PRIMES) if (p.army === u.army) { const d = Math.hypot(p.x - u.sx, p.y - u.sy); if (d < bd) { bd = d; best = p; } } u.pid = best.id; u.lagG = Math.floor(hash(u.sx * 7 + u.sy * 3) * 4); }
@@ -130,6 +143,7 @@ let vs = 1;
 for (const f of S.fights) {
   if (f.type === "volley") volley(f.t0, f.t1, f.src, f.dst, f.n, vs++);
   else if (f.type === "melee") melee(f.t0, f.t1, f.a, f.b, f.rate);
+  else if (f.type === "sweep") for (let t = f.t0; t < f.t1; t += f.step) { const u = (t - f.t0) / (f.t1 - f.t0); killNear(f.victimArmy, f.from[0] + (f.to[0] - f.from[0]) * u, f.from[1] + (f.to[1] - f.from[1]) * u, f.radius, t, f.max); }   // a cut across the line, between two points
   else if (f.type === "lane") for (let t = f.t0; t < f.t1; t += f.step) { const q = primePos(P[f.hero], t); killNear(f.victimArmy, q[0], q[1] + f.offset, f.radius, t, f.max); }
 }
 arrows.sort((a, b) => a.t1 - b.t1).forEach((a) => { if (a.su.td < a.t0) a.skip = true; else { const k = killNear(1 - a.src, a.x1, a.y1, 2.8, a.t1, 1); const inC = clashes(a.t1).some((q) => q.c.A.includes(a.su.pid) || q.c.B.includes(a.su.pid)); if (inC) a.skipDraw = true; if (k.length) { if (inC) k[0].pop = true; else { a.fatal = k[0]; k[0].boom = true; k[0].fx = a.x1; k[0].fy = a.y1; } } } });
@@ -148,16 +162,51 @@ function overlay(rgba, w, h, ox, oy, a) {
     for (let x = 0; x < w; x++) { const j = (y * w + x) * 4, pa = rgba[j + 3] / 255; if (!pa) continue; const sx = x + ox; if (sx < 0 || sx >= BW) continue;
       const i = (sy * BW + sx) * 3, k = pa * a; buf[i] = Math.min(255, buf[i] + rgba[j] * k); buf[i + 1] = Math.min(255, buf[i + 1] + rgba[j + 1] * k); buf[i + 2] = Math.min(255, buf[i + 2] + rgba[j + 2] * k); } }
 }
+function overlayRot(fr, w, h, ox, oy, X, Y, ang, sx, a, sp = 1) {   // draw a sprite turned by ang, stretched sx along its length
+  const ca = Math.cos(ang), sa = Math.sin(ang); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [cx, cy] of [[0, 0], [w, 0], [0, h], [w, h]]) { const lx = (cx - ox) * sx, ly = (cy - oy) * sp, rx = lx * ca - ly * sa, ry = lx * sa + ly * ca; x0 = Math.min(x0, rx); x1 = Math.max(x1, rx); y0 = Math.min(y0, ry); y1 = Math.max(y1, ry); }
+  for (let dy = Math.floor(y0); dy <= Math.ceil(y1); dy++) { const sy = Y + dy; if (sy < 0 || sy >= BH) continue;
+    for (let dx = Math.floor(x0); dx <= Math.ceil(x1); dx++) { const sxp = X + dx; if (sxp < 0 || sxp >= BW) continue;
+      const lx = (dx * ca + dy * sa) / sx + ox, ly = (-dx * sa + dy * ca) / sp + oy, ix = Math.floor(lx), iy = Math.floor(ly); if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+      const j = (iy * w + ix) * 4, pa = fr[j + 3] / 255; if (!pa) continue; const i = (sy * BW + sxp) * 3, k = pa * a;
+      buf[i] = Math.min(255, buf[i] + fr[j] * k); buf[i + 1] = Math.min(255, buf[i + 1] + fr[j + 1] * k); buf[i + 2] = Math.min(255, buf[i + 2] + fr[j + 2] * k); } }
+}
+function spriteAt(e, age, A, B, a = 1, speed = 1, sc = 1) {   // play sprite e from point A aimed at point B; the effect's own distance is stretched to fit
+  const fi = Math.floor(age * speed * e.fps); if (fi < 0 || fi >= e.n) return;
+  const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
+  overlayRot(e.frames[fi], e.w, e.h, e.ox, e.oy, Math.round(A[0] * K), Math.round(A[1] * K), Math.atan2(dy, dx), L / e.d, a, sc);
+}
 function blit(e, t0, t, px, py, a = 1) { const dt = t - t0; if (dt < 0 || dt >= e.dur) return; overlay(e.frames[Math.min(e.n - 1, Math.floor(dt * e.fps))], e.w, e.h, Math.round(px * K - e.ox), Math.round(py * K - e.oy), a); }
 const full = (e, t, a) => overlay(e.frames[(Math.floor(t * e.fps) % e.n + e.n) % e.n], e.w, e.h, 0, 0, a);
 function glow(cx, cy, r, c, a) { const R = Math.round(r * K), x0 = Math.round(cx * K), y0 = Math.round(cy * K); for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.sqrt(x * x + y * y) / R; if (d < 1) paddS(x0 + x, y0 + y, c, a * (1 - d) * (1 - d)); } }
-function ring(cx, cy, r, c, a, th = 1) { const R = r * K, n = Math.ceil(R * 7); for (let i = 0; i < n; i++) { const an = (i / n) * Math.PI * 2; for (let w = 0; w < th; w++) paddS(cx * K + Math.cos(an) * (R + w), cy * K + Math.sin(an) * (R + w), c, a); } }
+function ring(cx, cy, r, c, a, th = 1) { th = Math.max(1, Math.round(th * K / 2)); const R = r * K, n = Math.ceil(R * 7); for (let i = 0; i < n; i++) { const an = (i / n) * Math.PI * 2; for (let w = 0; w < th; w++) paddS(cx * K + Math.cos(an) * (R + w), cy * K + Math.sin(an) * (R + w), c, a); } }
 function sparkle(x, y, c, s, a) { const xi = Math.round(x * K), yi = Math.round(y * K), n = s * K; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) paddS(xi + i, yi + j, c, a); for (let k = 1; k <= n; k++) { const f = a * (1 - k / (n + 1)) * 0.8; paddS(xi + K - 1 + k, yi, c, f); paddS(xi - k, yi, c, f); paddS(xi, yi + K - 1 + k, c, f); paddS(xi, yi - k, c, f); } }
+function shaft(x0, y0, x1, y1, c, w = 2, ox = 0) {   // a hard-edged pixel line, no blending: w sub-pixels thick
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * K * 1.5) + 1;
+  for (let i = 0; i <= n; i++) { const u = i / n, X = Math.round(lerp(x0, x1, u) * K) + ox, Y = Math.round(lerp(y0, y1, u) * K) + ox; for (let j = 0; j < w; j++) for (let q = 0; q < w; q++) putS(X + q, Y + j, c, 1); }
+}
+function beam(x0, y0, x1, y1, col, w = 1) {   // a focused, hard-edged beam: coloured edge, white core, bright tip and origin; no glow
+  shaft(x0, y0, x1, y1, col, 2 + 2 * w, -w); shaft(x0, y0, x1, y1, [255, 255, 255], 2, 0);
+  block(x1 - 1.1, y1 - 1.1, 2.2 + w * 0.6, [255, 255, 255]); block(x0 - 0.8, y0 - 0.8, 1.6 + w * 0.6, col);
+}
+function crispArrow(hx, hy, vx, vy, hi, len = 14) {   // dark outline, coloured body, white core, solid head and fletching
+  const tx = hx - vx * len, ty = hy - vy * len;
+  shaft(tx, ty, hx, hy, [8, 6, 14], 4, -1); shaft(tx, ty, hx, hy, hi, 2); shaft(tx + vx * 2, ty + vy * 2, hx, hy, [255, 255, 255], 1, 0);
+  block(hx - 1, hy - 1, 2.2, [8, 6, 14]); block(hx - 0.6, hy - 0.6, 1.5, [255, 255, 255]);
+  block(tx - vy * 1.2 - 0.4, ty + vx * 1.2 - 0.4, 0.9, hi); block(tx + vy * 1.2 - 0.4, ty - vx * 1.2 - 0.4, 0.9, hi);
+}
 function line(x0, y0, x1, y1, c, a, w = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * K * 1.3); for (let i = 0; i <= n; i++) { const u = i / n, X = Math.round((lerp(x0, x1, u)) * K), Y = Math.round((lerp(y0, y1, u)) * K); for (let j = 0; j < w; j++) putS(X, Y + j, c, a * (0.3 + 0.7 * u)); } }
 
 // ---- text
 const cap = createFrame(BW, BH, 0, 0);
+function countPlate(str, x, y, c, a) {   // an army count: larger numbers on a dark plate (the plate is drawn by the overlay when text is not baked)
+  if (NOTEXT && a > 0.01 && FRAME) { FRAME.tx.push(["n", str, +x.toFixed(1), +y.toFixed(1), c.map(Math.round), +a.toFixed(2)]); return; }
+  if (a <= 0.01) return; const w = str.length * 4.6 + 8, h = 11;
+  for (let yy = Math.round((y - h / 2) * K); yy < Math.round((y + h / 2) * K); yy++) for (let xx = Math.round((x - w / 2) * K); xx < Math.round((x + w / 2) * K); xx++) putS(xx, yy, [6, 5, 12], 0.74 * a);
+  textAt(str, x, y, c, a, { font: "big" });
+}
 function textAt(str, x, y, c, a, { font = "mini", scale = 1, align = "center" } = {}) {
+  if (NOTEXT && a > 0.01 && FRAME) FRAME.tx.push(["t", str, +x.toFixed(1), +y.toFixed(1), c.map(Math.round), +a.toFixed(2), font, align]);
   if (NOTEXT || a <= 0.01) return; clearFrame(cap);
   painterFor(cap).text(str, x, y, 0xffffffff, { font, align, scale, outline: 0xff000000 });
   for (let i = 0; i < cap.color.length; i++) { const v = cap.color[i]; if (!v) continue; const al = (v >>> 24) / 255 * a; const X = i % BW, Y = (i / BW) | 0; if ((v & 0xffffff) === 0) putS(X, Y, [0, 0, 0], 0.65 * al); else putS(X, Y, c, al); }
@@ -195,9 +244,9 @@ function buildBG() {
   { const cx = 14, cy = 178, rx = 12, ry = 8; for (let sy = Math.floor((cy - ry - 2) * K); sy < Math.ceil((cy + ry + 2) * K); sy++) for (let x = Math.floor((cx - rx - 2) * K); x < Math.ceil((cx + rx + 2) * K); x++) { const dx = (x / K - cx) / rx, dy = (sy / K - cy) / ry, d = dx * dx + dy * dy + (fbm(x / 14, sy / 14) - 0.5) * 0.25; if (d < 1) putS(x, sy, mixc([40, 92, 128], [24, 58, 96], clamp(dy * 0.5 + 0.5)), 1); else if (d < 1.28) putS(x, sy, [118, 100, 66], 0.9); } for (let i = 0; i < 9; i++) block(cx - rx + 2 + hash(i) * 28, cy + ry - 1 + hash(i + 3) * 2, 0.5, [70, 110, 52]); }
   for (const [x, y, r] of ROCKS) { disc(x + 0.8, y + 1, r, [20, 22, 16], 0.5, [20, 22, 16]); disc(x, y, r, [112, 108, 110], 1, [48, 46, 52], 0.9); disc(x - r * 0.3, y - r * 0.3, r * 0.4, [168, 164, 166], 0.8, [168, 164, 166], 0.5); }
   for (const [x, y] of WHEELS) { for (let a = 0; a < 6.283; a += 0.1) block(x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2, 0.6, [104, 72, 42]); for (let a = 0; a < 6.283; a += 0.7854) line(x, y, x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2, [84, 58, 34], 0.9, 1); block(x - 0.5, y - 0.5, 1, [150, 110, 60]); }
-  for (const [x, y, side] of SHIELDS) { disc(x + 0.6, y + 0.8, 2.1, [18, 18, 14], 0.5, [18, 18, 14]); disc(x, y, 2.1, side ? [60, 94, 160] : [172, 58, 50], 1, [30, 22, 18], 0.8); disc(x, y, 0.7, [220, 200, 120], 1, [220, 200, 120], 0.3); }
+  for (const [x, y, side] of SHIELDS) { disc(x + 0.6, y + 0.8, 2.1, [18, 18, 14], 0.5, [18, 18, 14]); disc(x, y, 2.1, side ? [232, 226, 206] : [226, 112, 28], 1, [30, 22, 18], 0.8); disc(x, y, 0.7, [220, 200, 120], 1, [220, 200, 120], 0.3); }
   for (let i = 0; i < 26; i++) { const x = (i % 2 ? 160 : 4) + hash(i * 5.1) * 14, y = 118 + hash(i * 2.9) * 96, an = -1.2 + hash(i + 5) * 0.5, c = i % 2 ? [150, 120, 80] : [196, 190, 176]; line(x, y, x + Math.cos(an) * 3.5, y + Math.sin(an) * 3.5, c, 0.95, 1); block(x - 0.3, y - 0.3, 0.6, [60, 50, 40]); }
-  for (const [x, y, side] of TENTS) { const w = 5, h = 4.2, cloth = side ? [124, 40, 50] : [206, 186, 142], trim = side ? [226, 160, 80] : [228, 190, 80]; block(x - w + 0.8, y - h + 1, w * 2, [16, 16, 12], 0.45, 0); for (let yy = -h; yy < h; yy += 0.5) for (let xx = -w; xx < w; xx += 0.5) block(x + xx, y + yy, 0.5, mixc(cloth, xx < 0 ? [255, 255, 255] : [0, 0, 0], 0.16)); for (let yy = -h; yy < h; yy += 0.5) block(x - 0.25, y + yy, 0.5, trim); for (let xx = -w; xx < w; xx += 0.5) { block(x + xx, y - h, 0.5, [24, 18, 18]); block(x + xx, y + h - 0.5, 0.5, [24, 18, 18]); } }
+  for (const [x, y, side] of TENTS) { const w = 5, h = 4.2, cloth = side ? [226, 220, 198] : [226, 112, 28], trim = side ? [190, 160, 90] : [255, 190, 90]; block(x - w + 0.8, y - h + 1, w * 2, [16, 16, 12], 0.45, 0); for (let yy = -h; yy < h; yy += 0.5) for (let xx = -w; xx < w; xx += 0.5) block(x + xx, y + yy, 0.5, mixc(cloth, xx < 0 ? [255, 255, 255] : [0, 0, 0], 0.16)); for (let yy = -h; yy < h; yy += 0.5) block(x - 0.25, y + yy, 0.5, trim); for (let xx = -w; xx < w; xx += 0.5) { block(x + xx, y - h, 0.5, [24, 18, 18]); block(x + xx, y + h - 0.5, 0.5, [24, 18, 18]); } }
   for (const [x, y, r, dry] of TREES) tree(x, y, r, dry);
   for (const [x, y] of FIRES) { disc(x, y, 2.4, [26, 20, 18], 1, [90, 84, 78], 0.8); }
   for (const [x, y] of POLES) line(x, y - 16, x, y, [96, 72, 48], 1, 1);
@@ -208,22 +257,30 @@ function buildBG() {
 function background(t) {
   if (!BG) { buildBG(); BG = Float32Array.from(buf); }
   buf.set(BG);
-  for (const [x, y, side] of POLES) for (let r = 0; r < 4; r++) for (let q = 0; q < 8 - r * 0.5; q++) block(x + 0.5 + q, y - 16 + r + Math.sin(t * 5 + q * 0.6 + x) * (q * 0.18), 1, r === 1 || r === 2 ? (side ? [214, 60, 70] : [246, 206, 90]) : (side ? [150, 36, 48] : [196, 150, 50]));
+  for (const [x, y, side] of POLES) for (let r = 0; r < 4; r++) for (let q = 0; q < 8 - r * 0.5; q++) block(x + 0.5 + q, y - 16 + r + Math.sin(t * 5 + q * 0.6 + x) * (q * 0.18), 1, r === 1 || r === 2 ? (side ? [250, 246, 232] : [255, 150, 40]) : (side ? [196, 190, 172] : [214, 104, 20]));
   for (const [x, y] of FIRES) { const fl = 0.6 + 0.4 * Math.sin(t * 17 + x), fl2 = hash(Math.floor(t * 12) + x); glow(x, y, 9, [255, 140, 40], 0.3 * fl); block(x - 1, y - 1.5 - fl2 * 1.5, 2, [255, 190, 70], 0.9); block(x - 0.5, y - 2.5 - fl2 * 2, 1, [255, 240, 150], 0.9); }
   for (let i = 0; i < 7; i++) { const x = (hash(i * 5.1) * 220 + t * (4 + i)) % 220 - 20, y = 40 + hash(i * 9.3) * 240, act = 0.05 + 0.08 * clamp((t - 24) / 6); glow(x, y, 16 + hash(i) * 10, [150, 126, 90], act); }
   for (let i = 0; i < 8; i++) { const ph = (t * 0.7 + hash(i * 3.3) * 6) % 6, x = 3 + hash(i * 1.7) * 18, y = 171 + hash(i * 4.4) * 14; if (ph < 1) block(x, y, 0.8, [200, 230, 255], 0.8 * Math.sin(ph * 3.14)); }
 }
 
 // ---- units and primes
+const UNIT = S.layout.unit ?? 1;
 function drawUnits(t) {
-  const tab = dispTab(t);
+  const tab = dispTab(t), vibP = new Set(); for (const k of clashes(t)) if (k.w > 0.25) { for (const id of k.c.A) vibP.add(id); for (const id of k.c.B) vibP.add(id); }
   for (const u of units) {
     const [x, y] = posU(u, t, tab), a = ARMY[u.army];
-    if (t > u.td + 0.9) { block(x, y + 0.3, 0.9, mixc(a.c, [20, 14, 14], 0.75), 0.6); continue; } // fallen
+    if (t > u.td + 0.9) { block(x, y + 0.3, 0.9 * UNIT * u.size, mixc(u.col ?? a.c, [20, 14, 14], 0.75), 0.6); continue; } // fallen
     if (t > u.td) { const f = (t - u.td) / 0.9; block(x, y - f * 1.5, 1, mixc([255, 255, 255], a.c, f), 1 - f * 0.4); continue; }
-    block(x + 0.35, y + 0.45, 1, [0, 0, 0], 0.4);
-    block(x - 0.1, y - 0.1, 1.2, [a.c[0] * u.shade, a.c[1] * u.shade, a.c[2] * u.shade]);
-    block(x, y, 0.5, a.hi, 0.6);
+    const z = u.size * UNIT, cc = u.col ?? a.c;
+    if (S.layout.dot) {   // a single crisp dot; where armies are locked in battle it shivers, and some flash
+      let X = x, Y = y;
+      if (vibP.has(u.pid)) { const fr = Math.floor(t * 30), h1 = hash(u.sx * 3.1 + u.sy * 1.7 + fr * 7.3), h2 = hash(u.sx * 1.9 + u.sy * 4.3 + fr * 5.1); X += (h1 - 0.5) * 1.6; Y += (h2 - 0.5) * 1.6; if (hash(u.sx + u.sy * 2 + fr * 3.7) > 0.93) { block(X, Y, z * 1.4, [255, 255, 255]); continue; } }
+      block(X, Y, z, u.edge ? mixc(cc, [255, 230, 150], 0.6) : mixc([cc[0] * u.shade, cc[1] * u.shade, cc[2] * u.shade], a.hi, 0.35));
+      continue;
+    }
+    block(x + 0.3 * z, y + 0.4 * z, z, [0, 0, 0], 0.4);
+    block(x - 0.1 * z, y - 0.1 * z, 1.2 * z, u.edge ? mixc(cc, [255, 214, 120], 0.55) : [cc[0] * u.shade, cc[1] * u.shade, cc[2] * u.shade]);
+    block(x, y, 0.5 * z, u.edge ? [255, 244, 190] : a.hi, 0.6);
   }
 }
 const inDuel = (p, t) => DUEL_SPECS.some((d) => (d.a === p.id || d.b === p.id) && t > d.t0 - 1 && t < d.t1);
@@ -242,14 +299,15 @@ function capsule(cx, y0, y1, r, fill, rim, al) {
     putS(x, y, d > R - 1.4 ? rim : mixc(fill, [255, 255, 255], clamp(-px / R, 0, 1) * 0.25), al);
   }
 }
-function plate(str, x, y, c, a) {
-  if (NOTEXT || a <= 0.02) return; const w = str.length * 3.6 + 4, h = 7.5, x0 = Math.round((x - w / 2) * K), y0 = Math.round((y - h / 2) * K), x1 = Math.round((x + w / 2) * K), y1 = Math.round((y + h / 2) * K);
+function plate(str, x, y, c, a, sc = 1) {   // sc < 1: a small name tag
+  if (NOTEXT && a > 0.02 && FRAME) FRAME.tx.push(["p", str, +x.toFixed(1), +y.toFixed(1), c.map(Math.round), +a.toFixed(2), sc]);
+  if (NOTEXT || a <= 0.02) return; const w = (str.length * 3.6 + 4) * sc, h = 7.5 * sc, x0 = Math.round((x - w / 2) * K), y0 = Math.round((y - h / 2) * K), x1 = Math.round((x + w / 2) * K), y1 = Math.round((y + h / 2) * K);
   for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const ex = xx === x0 || xx === x1 - 1, ey = yy === y0 || yy === y1 - 1; if (ex && ey) continue; putS(xx, yy, ex || ey ? mixc(c, [0, 0, 0], 0.25) : [10, 8, 20], (ex || ey ? 0.85 : 0.78) * a); }
   textAt(str, x, y, [255, 246, 220], a, { font: "mini" });
 }
 function drawPrime(p, t) {
   const al0 = primeAlpha(p, t); if (al0 <= 0.01) return; const al = al0 * (p.sits ? 0.6 : 1);
-  const [x, y] = primePos(p, t), a = ARMY[p.army], fighting = inDuel(p, t), sup = SUPER.has(p.id), dir = p.army ? 1 : -1;
+  const [x, y] = primePos(p, t), a = ARMY[p.switchT !== undefined && t > p.switchT ? 1 - p.army : p.army], fighting = inDuel(p, t), sup = SUPER.has(p.id), dir = p.army ? 1 : -1;
   const pc = sup ? mixc(a.c, [255, 255, 255], 0.3) : mixc(a.c, [255, 255, 255], 0.12);
   const clashing = clashes(t).some((k) => k.c.ha === p.id || k.c.hb === p.id), pul = 0.75 + 0.25 * Math.sin(t * 6 + p.x) + (clashing ? 0.4 : 0), shk = fighting ? Math.sin(t * 50) * 0.5 : 0, X = x + shk;
   for (let k = 6; k >= 1; k--) { const q = primePos(p, t - k * 0.04); if (Math.hypot(q[0] - x, q[1] - y) > 0.8) glow(q[0], q[1], (sup ? 5 : 3.8) - k * 0.4, pc, 0.22 * (1 - k / 7) * al); }
@@ -269,42 +327,40 @@ function drawPrime(p, t) {
     labelY = y + 8;
   } else { disc(X, y, p.minor ? 1.7 : 2.3, pc, al, [18, 8, 14], 0.8); labelY = y + (p.minor ? 5 : 6); }
   const bp = baseP(p, t), away = LONE.has(p.id) ? 0 : smooth(clamp((Math.hypot(x - bp[0], y - bp[1]) - 8) / 6));
-  const la = (DUEL_SPECS.some((d) => t > d.t0 - 0.5 && t < d.t1 + 0.5) ? 0 : 1) * (1 - away) * (p.minor ? win(t, 6.5, 21, 0.6) : clamp((t - 6.5) / 0.6)) * al * 0.95;
+  const L0 = p.labelAt ?? 6.5, L1 = p.labelTo ?? (p.minor ? 21 : Infinity);
+  const la = (DUEL_SPECS.some((d) => t > d.t0 - 0.5 && t < d.t1 + 0.5) ? 0 : 1) * (1 - away) * win(t, L0, L1, 0.6) * al * 0.95;
   plate(p.name, x, labelY, pc, la);
+  if (p.tag) { const ta = win(t, S.events.tagFrom ?? 5, S.events.tagTo ?? 1e9, 0.8) * al * 0.85 * (inDuel(p, t) ? 0.7 : 1); plate(p.name, x, y - dir * (sup ? 7.5 : 5.5), pc, ta, 0.62); }   // small tag on the rear side, clear of the fight
   if (p.companion) plate(p.companion.name, x, labelY + 8, p.companion.col, la);
   if (FRAME) FRAME.l.push([p.id, +x.toFixed(1), +labelY.toFixed(1), +la.toFixed(2)]);
 }
 const SCOL = { wind: [190, 240, 255], fire: [255, 150, 50], lightning: [150, 190, 255], triple: [150, 210, 255], ring: [255, 215, 100], holy: [255, 235, 150], spear: [200, 100, 255], rain: [150, 255, 180], beam: [200, 230, 255] };
 const RALLY = [];
 for (const c of CLASH) for (const side of [0, 1]) {
-  const per = 0.3;
+  const per = GEN ? 1.1 : 0.3;
   for (let j = 0; c.t0 + 1.2 + j * per < c.t1 - 0.8; j++) {
     const t0 = c.t0 + 1.2 + j * per + side * 0.15 + (hash(j * 3.7 + side * 9 + c.t0) - 0.5) * 0.08, r = hash(j * 5.3 + side * 11 + c.t0);
-    RALLY.push({ c, side, j, t0, kind: r < 0.55 ? 0 : r < 0.85 ? 1 : 2, fl: 0.45 });
+    const nA = 1 + Math.floor(hash(j * 2.3 + side * 5 + c.t0) * 3); RALLY.push({ c, side, j, t0: GEN ? t0 + side * 0.4 : t0, n: nA, kind: GEN ? nA - 1 : r < 0.55 ? 0 : r < 0.85 ? 1 : 2, fl: GEN ? 0.3 : 0.45 });
   }
 }
 function rally(t) {   // a steady exchange of big glowing arrows between the two heroes of every clash
   const tabPos = new Map();
+  if (GEN) { for (const r of RALLY) { const age = t - r.t0; if (age < 0 || age > 1.0) continue; const c = r.c, A = primePos(P[r.side ? c.hb : c.ha], r.t0), V = primePos(P[r.side ? c.ha : c.hb], r.t0), army = P[r.side ? c.hb : c.ha].army, L = Math.hypot(V[0] - A[0], V[1] - A[1]); spriteAt(AVs[`${army}_${r.n}_${bucket(L / ASC)}`], age, A, V, 1, 1, ASC); } return; }
   for (const r of RALLY) {
     const age = t - r.t0; if (age < -0.01 || age > r.fl + 0.35) continue;
     const c = r.c, key = c.ha + c.hb, A = tabPos.get(key + "a") ?? primePos(P[c.ha], t), B = tabPos.get(key + "b") ?? primePos(P[c.hb], t); tabPos.set(key + "a", A); tabPos.set(key + "b", B);
     const S = r.side ? B : A, V = r.side ? A : B, army = r.side ? P[c.hb].army : P[c.ha].army, ac = ARMY[army];
     const dx = V[0] - S[0], dy = V[1] - S[1], L = Math.hypot(dx, dy), vx = dx / L, vy = dy / L, px = -vy, py = vx, arc = Math.sin(r.j * 1.7 + r.side) * 3.5;
     const reach = r.kind === 0 ? 0.8 : r.kind === 2 ? 1.6 : 1, u = clamp(age / r.fl) * reach, bow = Math.sin(Math.PI * clamp(u)) * arc, hx = S[0] + dx * u + px * bow, hy = S[1] + dy * u + py * bow;
-    if (age < 0.14) { const k = 1 - age / 0.14; glow(S[0], S[1], 9 * k + 3, ac.hi, 0.8 * k); ring(S[0], S[1], 3 + (1 - k) * 8, [255, 255, 255], 0.8 * k, 1); sparkle(S[0] + vx * 2.5, S[1] + vy * 2.5, [255, 255, 255], 4, k); }
-    if (age <= r.fl) {
-      for (let k = 0; k < 12; k++) glow(hx - vx * k * 1.2, hy - vy * k * 1.2, 3.4 - k * 0.2, k < 3 ? [255, 255, 255] : ac.hi, 0.5 * (1 - k / 12));
-      for (const o of [-0.7, 0, 0.7]) line(hx - vx * 16 + px * o, hy - vy * 16 + py * o, hx + px * o, hy + py * o, o ? ac.hi : [255, 255, 255], o ? 0.85 : 1, 1);
-      sparkle(hx, hy, [255, 255, 255], 3, 1);
-    }
+    if (age < 0.14) { const k = 1 - age / 0.14; ring(S[0], S[1], 3 + (1 - k) * 8, [255, 255, 255], 0.8 * k, 1); sparkle(S[0] + vx * 2.5, S[1] + vy * 2.5, [255, 255, 255], 4, k); }
+    if (age <= r.fl + 0.12) { const tl = clamp((age - r.fl) / 0.12), tx = lerp(S[0], hx, tl), ty = lerp(S[1], hy, tl); beam(tx, ty, hx, hy, ac.hi, 1); }
     const ia = age - r.fl * (r.kind === 0 ? 0.8 : 1);
     if (r.kind !== 2 && ia > -0.02 && ia < 0.35) {
       const k = 1 - Math.max(0, ia) / 0.35, f = r.kind === 0 ? 0.8 : 1, ix = S[0] + dx * f, iy = S[1] + dy * f;
-      if (r.kind === 0) { ring(ix, iy, 1.5 + ia * 22, [255, 240, 190], 0.95 * k, 2); glow(ix, iy, 7, [255, 240, 190], 0.5 * k); sparkle(ix, iy, [255, 255, 255], 5, k); }
-      else { glow(ix, iy, 8 + ia * 14, ac.hi, 0.9 * k); ring(ix, iy, 2 + ia * 18, ac.hi, 0.8 * k, 1); sparkle(ix, iy, [255, 255, 255], 5, k); }
+      if (r.kind === 0) { ring(ix, iy, 1.5 + ia * 22, [255, 240, 190], 0.95 * k, 2); sparkle(ix, iy, [255, 255, 255], 5, k); }
+      else { ring(ix, iy, 2 + ia * 18, ac.hi, 0.9 * k, 1); sparkle(ix, iy, [255, 255, 255], 5, k); }
     }
   }
-  for (const c of CLASH) if (t > c.t0 + 1 && t < c.t1 - 0.6) { const A = primePos(P[c.ha], t), B = primePos(P[c.hb], t), pu = 0.5 + 0.5 * Math.sin(t * 8); line(A[0], A[1], B[0], B[1], [255, 240, 200], 0.16 + 0.1 * pu, 1); }
 }
 function zoomBuf(z, cx, cy) {
   const src = Float32Array.from(buf), X = cx * K, Y = cy * K;
@@ -362,6 +418,7 @@ function heroArrows(t) {
   }
 }
 function drawArrows(t) {
+  if (GEN) return;
   for (const a of arrows) {
     if (a.skip || a.skipDraw) continue;
     const c = ARMY[a.src], dx = a.x1 - a.x0, dy = a.y1 - a.y0, L = Math.hypot(dx, dy) || 1, vx = dx / L, vy = dy / L, age = t - a.t1;
@@ -370,13 +427,9 @@ function drawArrows(t) {
     const u = Math.min(1, (t - a.t0) / (a.t1 - a.t0)), hx = lerp(a.x0, a.x1, u) + (u >= 1 && a.fatal ? vx * 1.8 : 0), hy = lerp(a.y0, a.y1, u) + (u >= 1 && a.fatal ? vy * 1.8 : 0);
     const len = a.fatal ? 8 : 3.4, tx = hx - vx * len, ty = hy - vy * len;
     if (a.fatal) {
-      for (let k = 0; k < 14; k++) glow(hx - vx * k * 1.1, hy - vy * k * 1.1, 2.4, [255, 255, 255], 0.22 * (1 - k / 14));
-      line(tx, ty, hx, hy, [255, 255, 255], 1, 1); line(tx, ty - 0.5, hx, hy - 0.5, mixc(c.hi, [255, 255, 255], 0.3), 0.8, 1);
-      block(hx - 0.5, hy - 0.5, 1.2, [255, 255, 255]); glow(hx, hy, 4.5, c.hi, 0.7);
-      block(hx + vx * 1.2 - 0.3, hy + vy * 1.2 - 0.3, 0.6, [255, 255, 255]);
+      beam(hx - vx * 10, hy - vy * 10, hx, hy, c.hi, 1);
     } else {
-      line(tx, ty, hx, hy, mixc(c.c, [255, 255, 255], 0.55), 0.95, 1);
-      block(hx - 0.4, hy - 0.4, 0.9, [255, 255, 255]); block(tx - vy * 0.8, ty + vx * 0.8, 0.5, c.hi, 0.9); block(tx + vy * 0.8, ty - vx * 0.8, 0.5, c.hi, 0.9);
+      shaft(tx, ty, hx, hy, mixc(c.hi, [255, 255, 255], 0.2), 2); block(hx - 0.5, hy - 0.5, 1.2, [255, 255, 255]);
     }
   }
   for (const a of arrows) { if (a.skip || a.fatal || a.skipDraw) continue; const age = t - a.t1; if (age > 0 && age < 0.3) sparkle(a.x1, a.y1 - age * 5, ARMY[1 - a.src].hi, 1, 0.8 * (1 - age / 0.3)); }
@@ -728,8 +781,19 @@ for (const d of DUELS_B) for (const seg of d.segs) {
   const q = primePos(P[victim], T); killNear(P[victim].army, q[0], q[1], ko ? 24 : 18, T, ko ? 80 : 40).forEach((u) => { u.boom = true; });
   BIGS.push({ T, victim, ko, pos: q, army: P[victim].army });
 }
+for (const f of S.events.falls ?? []) {   // heroes who fall without a duel panel: the same big blow, zoom and shake
+  DEAD[f.hero] = f.t; const q = primePos(P[f.hero], f.t);
+  killNear(P[f.hero].army, q[0], q[1], 24, f.t, 80).forEach((u) => { u.boom = true; });
+  BIGS.push({ T: f.t, victim: f.hero, ko: true, pos: q, army: P[f.hero].army });
+}
 // ---- the story beats drawn over the board
 function story(t) {
+  // Arjuna's bow slips from his hand, and he lifts it again
+  if (S.events.bow) { const b = S.events.bow, [x, y] = primePos(P[b.hero], t);
+    if (t > b.t0 && t < b.t1) { const f = smooth(clamp((t - b.t0) / 0.9)), r = smooth(clamp((t - b.lift) / 0.9)), pr = f * (1 - r), by = y - 9 + pr * 15, rot = pr * 2.4;
+      for (let i = 0; i <= 14; i++) { const an = -1.15 + (i / 14) * 2.3 + rot; block(x + Math.cos(an) * 5 + 4 * pr, by + Math.sin(an) * 5, 0.9, i === 7 ? [255, 255, 255] : [255, 214, 110]); }
+      if (r > 0 && r < 1) { glow(x, y - 2, 10 + r * 10, [255, 240, 170], 0.55 * (1 - r)); ring(x, y - 2, r * 18, [255, 240, 170], 0.7 * (1 - r), 1); }
+      if (t < b.lift) glow(x, y, 7, [120, 160, 255], 0.2 * f); } }
   for (const k of clashes(t)) for (let i = 0; i < 4; i++) { const f = Math.floor(t * 10) + i * 7, x = k.cx + (hash(f * 1.3) - 0.5) * 54, y = k.cy + (hash(f * 2.9 + 4) - 0.5) * 34; sparkle(x, y, i % 2 ? [255, 255, 255] : [255, 210, 120], 1, 0.5 * k.w); }
   // Yudhishthira's blessing: a small halo follows him
   if (S.events.halo) { const hh = S.events.halo, y0 = primePos(P[hh.hero], t); if (t > hh.t0 && t < hh.t1) glow(y0[0], y0[1], 12, [255, 255, 200], 0.18); }
@@ -741,21 +805,84 @@ function story(t) {
   // Shweta falls: a burst on the board as the slit closes
   
   // --- extra effects: arrow impacts, death flashes, embers, dust at the melee, slit streak
-  for (const ar of arrows) { if (ar.skip) continue; const age = t - ar.t1; if (age < 0 || age > 0.28) continue; const k = 1 - age / 0.28; sparkle(ar.x1, ar.y1, ar.src ? [255, 200, 120] : [255, 150, 130], 1 + (k > 0.5 ? 1 : 0), 0.8 * k); }
+  if (!GEN) for (const ar of arrows) { if (ar.skip) continue; const age = t - ar.t1; if (age < 0 || age > 0.28) continue; const k = 1 - age / 0.28; sparkle(ar.x1, ar.y1, ar.src ? [255, 200, 120] : [255, 150, 130], 1 + (k > 0.5 ? 1 : 0), 0.8 * k); }
   { const tab = dispTab(t); for (const u of units) { const age = t - u.td; if (age < 0 || age > 0.6) continue; const q = posU(u, t, tab), a = ARMY[u.army];
+    if (GEN) { if (age > 0.25) continue; const k = 1 - age / 0.25; block(q[0] - age * 0.5, q[1] - age * 3, 1.2 * k + 0.4, [255, 255, 255], k); continue; }
     if (u.pop && !u.boom) { if (age > 0.3) continue; const k = 1 - age / 0.3; glow(q[0], q[1], 1.5 + age * 7, [255, 245, 220], 0.6 * k); for (let i = 0; i < 4; i++) { const an = hash(u.sx + i * 3) * 6.283, d = age * 8; block(q[0] + Math.cos(an) * d, q[1] + Math.sin(an) * d, 0.8, i % 2 ? [255, 255, 255] : a.hi, k); } continue; }
     if (!u.boom) { if (age > 0.35) continue; const k = 1 - age / 0.35; glow(q[0], q[1], 2 + age * 8, u.army ? [255, 110, 90] : [255, 220, 120], 0.55 * k); continue; }
     const k = 1 - age / 0.6; glow(q[0], q[1], 3 + age * 16, [255, 255, 255], 0.7 * k * k); ring(q[0], q[1], age * 14, a.hi, 0.8 * k, 1);
     for (let i = 0; i < 9; i++) { const an = (i / 9) * 6.283 + hash(u.sx + i) * 0.6, d = age * (11 + hash(i + u.sy) * 8); block(q[0] + Math.cos(an) * d, q[1] + Math.sin(an) * d, 1, i % 2 ? [255, 255, 255] : a.hi, k); } } }
-  if (t > S.meta.embersFrom) for (let i = 0; i < 70; i++) { const sp = 3 + hash(i + 1) * 5, ph = (t * sp * 0.1 + hash(i + 9) * 40) % 40, x = (hash(i + 3) * 190 + Math.sin(t * 0.7 + i) * 6) % W, y = 330 - ph * 8.5, fl = 0.5 + 0.5 * Math.sin(t * 9 + i * 2.3); padd(x, y, [255, 150 + hash(i) * 70, 60], 0.28 * fl * smooth(clamp((t - 24) / 4)) * (y > 0 && y < 320 ? 1 : 0)); }
+  if (t > S.meta.embersFrom) for (let i = 0; i < 70; i++) { const sp = 3 + hash(i + 1) * 5, ph = (t * sp * 0.1 + hash(i + 9) * 40) % 40, x = (hash(i + 3) * 190 + Math.sin(t * 0.7 + i) * 6) % W, y = 330 - ph * 8.5, fl = 0.5 + 0.5 * Math.sin(t * 9 + i * 2.3); padd(x, y, [255, 150 + hash(i) * 70, 60], 0.28 * fl * smooth(clamp((t - S.meta.embersFrom) / 4)) * (y > 0 && y < 320 ? 1 : 0)); }
   for (const [m0, m1, pa, pb] of S.fights.filter((f) => f.type === "melee" && f.dust).map((f) => [f.t0, f.t1, f.a, f.b])) if (t > m0 && t < m1) { const A = primePos(P[pa], t), B = primePos(P[pb], t), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, fade = Math.min(clamp((t - m0) / 1.5), clamp((m1 - t) / 1.5)); for (let i = 0; i < 9; i++) { const an = hash(i + t * 2) * 6.28 + t, r = 3 + 8 * hash(i * 3), pu = 0.5 + 0.5 * Math.sin(t * 7 + i); glow(mx + Math.cos(an) * r, my + Math.sin(an) * r * 0.7, 4, [190, 150, 100], 0.16 * fade * pu); } }
   for (const sp of DUEL_SPECS) { const age = t - sp.t0; if (age > 0 && age < 0.6) { const k = 1 - age / 0.6, yy = Math.floor(176 * K); for (let x = 0; x < BW; x++) for (let j = -1; j <= 1; j++) paddS(x, yy + j, [255, 235, 190], 0.7 * k * (j ? 0.4 : 1)); } }
-  
+  // major attacks: a hard-edged arrow or mace-blow flies from one hero to another, lands with a burst, and is named
+  for (const k of S.events.slashes ?? []) {   // a sword-slash sprite laid across the line at (x, y), turned by ang, stretched by sx
+    const age = t - k.t, e = E.slash; if (age < 0 || age >= e.dur) continue;
+    overlayRot(e.frames[Math.min(e.n - 1, Math.floor(age * e.fps))], e.w, e.h, e.ox, e.oy, Math.round(k.x * K), Math.round(k.y * K), k.ang ?? 0, k.sx ?? 2.5, k.a ?? 1);
+  }
+  for (const k of S.events.strikes ?? []) {
+    const age = t - k.t, fly = k.fly ?? 0.35; if (age < -0.01 || age > k.dur) continue;
+    const A = primePos(P[k.from], k.t), B = primePos(P[k.to], Math.min(t, k.t + fly)), col = k.col ?? ARMY[P[k.from].army].hi, dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, vx = dx / L, vy = dy / L;
+    if (GEN) spriteAt(SPs[bucket(L)], age, A, B, 1, 0.85 / fly);
+    else if (age <= fly + 0.2) { const u = clamp(age / fly), hx = A[0] + dx * u, hy = A[1] + dy * u, tl = clamp((age - fly) / 0.2), tx = A[0] + dx * tl * u, ty = A[1] + dy * tl * u;
+      { beam(tx, ty, hx, hy, col, 2); beam(tx - vy * 3.5 + vx * 4, ty + vx * 3.5 + vy * 4, hx - vy * 3.5, hy + vx * 3.5, col, 0); beam(tx + vy * 3.5 + vx * 4, ty - vx * 3.5 + vy * 4, hx + vy * 3.5, hy - vx * 3.5, col, 0); } }
+    if (GEN) { const ang = Math.atan2(vy, vx), IMP = {
+        slam: [{ e: "slam" }, { e: "blunt" }],
+        parry: [{ e: "slash", rot: 1, back: 12, a: 0.95 }, { e: "slash", rot: 1, back: 12, d: 0.14, da: 0.9, a: 0.95 }, { e: "spark", d: 0.05 }],
+        spear: [{ e: "thrust", rot: 1, back: 30 }, { e: "crit", d: 0.12, a: 0.8 }, { e: "shatter", d: 0.3 }, { e: "soul", d: 0.8 }],
+        smite: [{ e: "bolt" }, { e: "crit", d: 0.25, a: 0.7 }, { e: "soul", d: 0.9 }],
+        smash: [{ e: "hammer" }, { e: "land", d: 0.1, a: 0.85 }, { e: "dirt", d: 0.15, a: 0.7 }],     // heavy mace blow: starburst dome, shockwave, dust
+        cleave: [{ e: "cleave" }, { e: "spark", d: 0.08 }, { e: "dirt", d: 0.2, a: 0.5 }],               // a bow or weapon cut apart
+        thunder: [{ e: "clap" }, { e: "crit", d: 0.15, a: 0.7 }],                                          // a thunderous volley
+        ricochet: [{ e: "ricochet" }, { e: "spark" }], crit: [{ e: "crit" }] }[k.impact ?? "crit"];
+      for (const m of IMP) { const t0 = k.t + fly + (m.d ?? 0), e = E[m.e], dt = t - t0; if (dt < 0 || dt >= e.dur) continue;
+        if (m.rot) overlayRot(e.frames[Math.min(e.n - 1, Math.floor(dt * e.fps))], e.w, e.h, e.ox, e.oy, Math.round((B[0] - vx * m.back) * K), Math.round((B[1] - vy * m.back) * K), ang + (m.da ?? 0), 1, m.a ?? 1);
+        else blit(e, t0, t, B[0], B[1], m.a ?? 1); }
+      if (k.push) { const ia = t - (k.t + fly); if (ia > 0 && ia < 0.9) for (let i = 0; i < 14; i++) { const d = ia * (10 + hash(i + k.t) * 26), o = (hash(i * 3 + 1) - 0.5) * 7; block(B[0] + vx * d - vy * o, B[1] + vy * d + vx * o, 0.8 + hash(i) * 0.8, mixc([210, 180, 130], [255, 255, 255], hash(i + 5) * 0.5), 1 - ia / 0.9); } } }
+    else { const ia = age - fly; if (ia > 0 && ia < 0.8) { const q = 1 - ia / 0.8; for (let r = 0; r < 3; r++) { const ar = ia - r * 0.07; if (ar > 0) ring(B[0], B[1], ar * 34, r % 2 ? col : [255, 255, 255], 0.95 * (1 - ar / 0.8), 2); }
+      for (let i = 0; i < 16; i++) { const an = (i / 16) * 6.283 + hash(i + k.t) * 0.4, dd = ia * (14 + hash(i + 9) * 22); block(B[0] + Math.cos(an) * dd, B[1] + Math.sin(an) * dd, 1.2, i % 2 ? [255, 255, 255] : col, q); } } }
+    const ta = win(t, k.t, k.t + k.dur, 0.25); if (ta > 0.02) { if (t >= DOCK) dockPlate(k.text, B[0], B[1], col, ta); else plate(k.text, clamp(B[0], 24, 156), clamp(B[1] - 15, 12, 308), col, ta); }
+  }
+  for (const k of S.events.callouts ?? []) {   // a named moment: a plate over a hero, or between two
+    if (k.link && t >= k.t && t <= k.t + k.dur) { const [qa, qb] = k.link.map((id) => primePos(P[id], t)), age = t - k.t, w = win(t, k.t, k.t + k.dur, 0.25), mx = (qa[0] + qb[0]) / 2, my = (qa[1] + qb[1]) / 2, cc = k.col ?? [255, 230, 170];
+      for (const q of [qa, qb]) { ring(q[0], q[1], 7 + 1.5 * Math.sin(t * 8), cc, 0.9 * w, 1); ring(q[0], q[1], 10, cc, 0.45 * w, 1); }
+      const n = Math.floor(Math.hypot(qb[0] - qa[0], qb[1] - qa[1]) / 2.2); for (let i = 0; i <= n; i++) if ((i + Math.floor(t * 12)) % 2 === 0) block(lerp(qa[0], qb[0], i / n), lerp(qa[1], qb[1], i / n), 0.8, cc, 0.9 * w);
+      ring(mx, my, 4 + age * 3 + 1.2 * Math.sin(t * 10), [255, 255, 255], 0.95 * w, 1); sparkle(mx, my, [255, 255, 255], 3, w);
+      if (t >= DOCK) dockPlate(k.text, mx, my, cc, w); else plate(k.text, clamp(mx, 40, 140), clamp(my - 12, 12, 308), cc, w); continue; }
+    if (t < k.t || t > k.t + k.dur) continue; const ps = (k.mid ?? [k.hero]).map((id) => primePos(P[id], t)), x = ps.reduce((a, q) => a + q[0], 0) / ps.length, y = ps.reduce((a, q) => a + q[1], 0) / ps.length;
+    const hw = k.text.length * 1.8 + 4, age = t - k.t, cc = k.col ?? [255, 230, 170];
+    if (k.pulse) { if (age < 0.9) { ring(x, y, 3 + age * 16, cc, 0.95 * (1 - age / 0.9), 2); sparkle(x, y, [255, 255, 255], 4, 1 - age / 0.9); } ring(x, y, 6.5, cc, 0.85 * win(t, k.t, k.t + k.dur, 0.2), 1); }
+    if (t >= DOCK) dockPlate(k.text, x, y, cc, win(t, k.t, k.t + k.dur, 0.25)); else plate(k.text, clamp(x, hw + 2, 178 - hw), clamp(y - (k.dy ?? 16), 12, 308), cc, win(t, k.t, k.t + k.dur, 0.25));
+  }
+  // night: both camps. Kaurava fires leap and spark; the Pandava fire is small and still
+  if (S.events.night) { const n = S.events.night, u = smooth(clamp((t - n.t0) / 1.5)) * smooth(clamp((n.t1 - t) / 1.0));
+    if (u > 0.01) { for (let i = 0; i < buf.length; i += 3) { buf[i] *= 1 - 0.5 * u; buf[i + 1] *= 1 - 0.46 * u; buf[i + 2] *= 1 - 0.28 * u; }
+      for (const [x, y, army] of n.fires) { const fl = army ? 0.7 + 0.3 * Math.sin(t * 19 + x) : 0.85 + 0.1 * Math.sin(t * 6 + x), big = army ? 1.5 : 0.8, h = hash(Math.floor(t * (army ? 14 : 8)) + x);
+        glow(x, y, (army ? 24 : 15) * big / 1.5, [255, 150, 50], 0.5 * fl * u); block(x - 1.5 * big, y - 2 * big - h * 2, 3 * big, [255, 190, 70], u); block(x - 0.8 * big, y - 3.4 * big - h * 3, 1.6 * big, [255, 240, 150], u);
+        if (army) for (let k = 0; k < 6; k++) { const ph = (t * 1.6 + hash(x + k) * 3) % 1; sparkle(x + (hash(k + x * 3) - 0.5) * 12, y - 4 - ph * 22, [255, 210, 120], 1, 0.8 * (1 - ph) * u); } } } }
+}
+function spot(t) {   // draw the eye to every prime or super prime pixel that is active: fighting, striking or marching out
+  for (const p of PRIMES) {
+    const al = primeAlpha(p, t); if (al < 0.05) continue; const [x, y] = primePos(p, t), bp = baseP(p, t); let w = 0;
+    for (const k of S.events.strikes ?? []) if ((k.from === p.id || k.to === p.id) && t > k.t - 0.4 && t < k.t + k.dur) w = 1;
+    for (const c of clashes(t)) if ((c.c.ha === p.id || c.c.hb === p.id) && c.w > 0.3) w = Math.max(w, c.w);
+    w = Math.max(w, smooth(clamp((Math.hypot(x - bp[0], y - bp[1]) - 8) / 6)));
+    if (w < 0.05) continue;
+    const sup = SUPER.has(p.id), R = (sup ? 9.5 : 6.5) * (1 + 0.1 * Math.sin(t * 9)), col = mixc(ARMY[p.switchT !== undefined && t > p.switchT ? 1 - p.army : p.army].hi, [255, 255, 255], 0.55), A = w * al;
+    glow(x, y, R + 4, col, 0.22 * A); ring(x, y, R, col, 0.95 * A, 1); ring(x, y, R + 1.4, col, 0.4 * A, 1);
+    for (let i = 0; i < 4; i++) { const an = t * 2.4 + i * Math.PI / 2; block(x + Math.cos(an) * (R + 3.2) - 0.5, y + Math.sin(an) * (R + 3.2) - 0.5, 1, [255, 255, 255], 0.9 * A); }
+  }
+}
+const DOCK = S.events.dockFrom ?? 1e9;
+function dockPlate(str, hx, hy, c, a) {   // battle callouts live on the top or bottom edge, never over the fight; a thin line runs from the plate to the action
+  const top = hy < 150, d = FRAME.dk ?? (FRAME.dk = { top: 0, bot: 0 }), n = top ? d.top++ : d.bot++, py = top ? 17 + n * 9 : 258 - n * 9, hw = str.length * 1.8 + 4, px = clamp(hx, hw + 2, 178 - hw);
+  if (a > 0.02) { const dy = top ? 4 : -4; for (let i = 0; i <= 30; i++) { const u = i / 30; if (i % 2 === 0) block(lerp(px, hx, u), lerp(py + dy, hy, u), 0.8, c, 0.55 * a * (0.4 + 0.6 * u)); } ring(hx, hy, 2.2, c, 0.7 * a, 1); }
+  plate(str, px, py, c, a);
 }
 const CAPS = S.captions;
 const soldiersAlive = (army, t) => Math.round((S.meta.soldiers[army] - (START[army] - aliveCount(army, t)) * (S.meta.fell[army] / Math.max(1, START[army] - aliveCount(army, 999)))) / 10) * 10;
 const soldiersFell = (army) => Math.round(S.meta.fell[army] / 100) * 100;
-const shapeBounds = (sh) => sh.type === "polygon" ? { y0: Math.min(...sh.points.map((p) => p[1])), y1: Math.max(...sh.points.map((p) => p[1])) } : { y0: sh.center[1] - sh.radius, y1: sh.center[1] + sh.radius };
+const shapeBounds = (sh) => sh.bounds ? { y0: sh.bounds[0], y1: sh.bounds[1] } : sh.type === "polygon" ? { y0: Math.min(...sh.points.map((p) => p[1])), y1: Math.max(...sh.points.map((p) => p[1])) } : { y0: sh.center[1] - sh.radius, y1: sh.center[1] + sh.radius };
 function hud(t) {
   const lines = (arr, y, c, a, o = {}) => arr.forEach((L, i) => textAt(L, W / 2, y + i * (o.gap ?? 13), c, a, o));
   const hd = S.hud, tl = S.toll;
@@ -765,12 +892,14 @@ function hud(t) {
       if (sh.type === "polygon") sh.points.forEach((p, i) => { const q = sh.points[(i + 1) % sh.points.length]; line(p[0], p[1], q[0], q[1], c, a, 1); line(q[0], q[1], p[0], p[1], c, a, 1); });
       else if (sh.type === "disc") for (const r of [sh.radius + 1, ...(sh.rings ?? []).map((g) => g.r)]) ring(sh.center[0], sh.center[1], r, c, a * 0.6, 1); } }
   if (t > hd.legendWindow[0] && t < hd.legendWindow[1]) { const a = win(t, hd.legendWindow[0], hd.legendWindow[1], 0.5); lines(hd.legend, 160, [255, 240, 200], a, { gap: 9 }); }
-  if (t > 4 && t < 9) for (const f of S.formations) { const b = shapeBounds(f.shape); textAt(`${ARMY[f.army].name} - ${f.name}`, W / 2, f.army ? b.y1 + 13 : b.y0 - 18.5, ARMY[f.army].hi, win(t, 4.5, 9, 0.5)); }
-  for (const [t0, t1, arr] of CAPS) if (t > t0 && t < t1) { const a = win(t, t0, t1, 0.5), y0 = Math.round(14 * K), y1 = Math.round((14 + arr.length * 14 + 2) * K); if (!NOTEXT) for (let yy = y0; yy < y1; yy++) for (let xx = 14 * K; xx < (W - 14) * K; xx++) putS(xx, yy, yy === y0 || yy === y1 - 1 ? [240, 200, 100] : [8, 6, 16], (yy === y0 || yy === y1 - 1 ? 0.8 : 0.66) * a); lines(arr, 22, [255, 240, 200], a, { font: "big", gap: 14 }); }
-  if (t > 5 && t < tl.t0) for (const army of [0, 1]) { const a = ARMY[army]; textAt(`${a.name} ${soldiersAlive(army, t).toLocaleString("en-US")}`, W / 2, army ? 6 : 312, a.hi, clamp((t - 5) / 1), { font: "mini" }); }
+  for (const f of S.formations) { if (f.noLabel) continue; const [l0, l1] = f.labelWin ?? [4.5, 9]; if (t > l0 - 0.5 && t < l1) { const b = shapeBounds(f.shape); textAt(`${ARMY[f.army].name} - ${f.name}`, W / 2, f.army ? b.y1 + 13 : b.y0 - 18.5, ARMY[f.army].hi, win(t, l0, l1, 0.5)); } }
+  const CD = S.meta.capDy ?? 0;
+  for (const [t0, t1, arr] of CAPS) if (t > t0 && t < t1) { const a = win(t, t0, t1, 0.5), y0 = Math.round((14 + CD) * K), y1 = Math.round((14 + CD + arr.length * 14 + 2) * K); if (NOTEXT && FRAME) FRAME.tx.push(["r", 14, 14 + CD, W - 14, 14 + CD + arr.length * 14 + 2, [240, 200, 100], +a.toFixed(2), "cap"]); if (!NOTEXT) for (let yy = y0; yy < y1; yy++) for (let xx = 14 * K; xx < (W - 14) * K; xx++) putS(xx, yy, yy === y0 || yy === y1 - 1 ? [240, 200, 100] : [8, 6, 16], (yy === y0 || yy === y1 - 1 ? 0.8 : 0.66) * a); lines(arr, 22 + CD, [255, 240, 200], a, { font: "big", gap: 14 }); }
+  if (t > 5 && t < tl.t0) for (const army of [0, 1]) { const a = ARMY[army]; countPlate(`${a.name} ${soldiersAlive(army, t).toLocaleString("en-US")}`, W / 2, army ? (S.meta.countsY ?? [312, 6])[1] : (S.meta.countsY ?? [312, 6])[0], a.hi, clamp((t - 5) / 1)); }
   if (t > tl.t0) {
     const a = win(t, tl.t0, DUR - 0.4, 0.8);
-    if (!NOTEXT) for (let y = 92 * K; y < 238 * K; y++) for (let x = 10 * K; x < 170 * K; x++) putS(x, y, [8, 6, 16], 0.84 * a);
+    if (NOTEXT && FRAME) FRAME.tx.push(["r", 10, 92, 170, 238, [8, 6, 16], +((tl.bgA ?? 0.84) * a).toFixed(2), "toll"]);
+    if (!NOTEXT) for (let y = 92 * K; y < 238 * K; y++) for (let x = 10 * K; x < 170 * K; x++) putS(x, y, [8, 6, 16], (tl.bgA ?? 0.84) * a);
     textAt(tl.heading, W / 2, 104, [255, 220, 150], a, { font: "big" });
     [0, 1].forEach((army, i) => { textAt(ARMY[army].name, W / 2, 128 + i * 46, ARMY[army].hi, a, { font: "big" }); textAt(`~ ${soldiersFell(army).toLocaleString("en-US")} SOLDIERS FELL`, W / 2, 142 + i * 46, ARMY[army].hi, a, { font: "big" }); textAt(tl.notes[army], W / 2, 156 + i * 46, [255, 255, 255], a * 0.9, { font: "mini" }); });
     textAt(tl.tomorrow, W / 2, 224, [255, 220, 150], clamp((t - (tl.t0 + 3.5)) / 1) * a, { font: "mini" });
@@ -780,18 +909,19 @@ function hud(t) {
 const VIG = new Float32Array(BW * BH); for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { const dx = (x / BW - 0.5) * 2, dy = (y / BH - 0.5) * 2; VIG[y * BW + x] = 1 - 0.32 * Math.min(1, (dx * dx * 0.6 + dy * dy * 0.5)); }
 let FRAME = null; const FM = [];
 function drawFrame(n) {
-  const t = n / FPS; FRAME = { l: [], c: [aliveCount(0, t), aliveCount(1, t)], d: null }; FM[n] = FRAME;
+  const t = n / FPS; FRAME = { l: [], tx: [], c: [aliveCount(0, t), aliveCount(1, t)], d: null }; FM[n] = FRAME;
   background(t);
   drawUnits(t);
   for (const p of PRIMES) drawPrime(p, t);
+  spot(t);
   drawArrows(t);
   rally(t);
   heroArrows(t);
   story(t);
-  { let zz = 1, zc = null; for (const b of BIGS) { const amp = b.ko ? 0.4 : 0.22, bump = smooth(clamp((t - (b.T - 0.55)) / 0.45)) * (1 - smooth(clamp((t - (b.T + 0.7)) / 0.5))); if (1 + amp * bump > zz) { zz = 1 + amp * bump; zc = b.pos; } } if (zz > 1.002) zoomBuf(zz, zc[0], zc[1]); if (FRAME) FRAME.z = +zz.toFixed(3); }
+  { let zz = 1, zc = null; for (const b of BIGS) { const amp = b.ko ? 0.4 : 0.22, bump = smooth(clamp((t - (b.T - 0.55)) / 0.45)) * (1 - smooth(clamp((t - (b.T + 0.7)) / 0.5))); if (1 + amp * bump > zz) { zz = 1 + amp * bump; zc = b.pos; } } if (zz > 1.002) zoomBuf(zz, zc[0], zc[1]); if (FRAME) { FRAME.z = +zz.toFixed(3); FRAME.zi = FRAME.tx.length; } }
   duelScene(t);
   hud(t);
-  const hit = [...DUELS_B.flatMap((d) => d.events.filter((e) => e.type === "crit").map((e) => e.t)), ...BIGS.map((b) => b.T)], sh = hit.reduce((m, h) => (t > h && t < h + 0.6 ? Math.max(m, 3 * (1 - (t - h) / 0.6)) : m), 0), f = Math.floor(t * 60);
+  const hit = [...DUELS_B.flatMap((d) => d.events.filter((e) => e.type === "crit").map((e) => e.t)), ...BIGS.map((b) => b.T), ...(S.events.strikes ?? []).map((k) => k.t + (k.fly ?? 0.35))], sh = hit.reduce((m, h) => (t > h && t < h + 0.6 ? Math.max(m, 3 * (1 - (t - h) / 0.6)) : m), 0), f = Math.floor(t * 60);
   const sx = Math.round(Math.sin(f * 2.4) * sh * K), sy = Math.round(Math.cos(f * 3.7) * sh * 0.7 * K);
   const dm = S.meta.dim, fade = Math.min(clamp(t / S.meta.fadeIn), clamp((DUR - t) / S.meta.fadeOut)), dim = 1 - 0.3 * smooth(clamp((t - dm[0]) / dm[1])) * (1 - smooth(clamp((t - dm[2]) / dm[3])));
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
@@ -801,17 +931,17 @@ function drawFrame(n) {
   return out;
 }
 if (process.env.CUES) {
-  const cues = { rally: RALLY.map((r) => [+r.t0.toFixed(2), +(r.t0 + r.fl).toFixed(2), r.kind, r.side]), arrows: arrows.filter((a) => !a.skip && !a.skipDraw).map((a) => [+a.t0.toFixed(2), +a.t1.toFixed(2), +(a.x1 / W).toFixed(2), a.src, a.fatal ? 1 : 0]), booms: units.filter((u) => u.boom && u.td < 1e8).map((u) => +u.td.toFixed(2)), T: Object.values(DEAD), deaths: units.filter((u) => u.td < 1e8).map((u) => +u.td.toFixed(2)),
+  const cues = { strikes: (S.events.strikes ?? []).map((k) => [+(k.t + (k.fly ?? 0.35)).toFixed(2), k.impact ?? "crit"]), falls: (S.events.falls ?? []).map((f) => +f.t.toFixed(2)), rally: RALLY.map((r) => [+r.t0.toFixed(2), +(r.t0 + r.fl).toFixed(2), r.kind, r.side]), arrows: arrows.filter((a) => !a.skip && !a.skipDraw).map((a) => [+a.t0.toFixed(2), +a.t1.toFixed(2), +(a.x1 / W).toFixed(2), a.src, a.fatal ? 1 : 0]), booms: units.filter((u) => u.boom && u.td < 1e8).map((u) => +u.td.toFixed(2)), T: Object.values(DEAD), deaths: units.filter((u) => u.td < 1e8).map((u) => +u.td.toFixed(2)),
     duels: DUELS_B.map((d) => ({ t0: d.spec.t0, t1: d.spec.t1, segs: d.segs.map((s) => [+s.t0.toFixed(2), +s.tEnd.toFixed(2), s.kind, !!s.col, s.who, s.style ?? null]), events: d.events.map((e) => [+e.t.toFixed(2), e.type, !!e.big]) })) };
   writeFileSync(process.env.CUES, JSON.stringify(cues)); console.error("cues", cues.arrows.length, cues.deaths.length); process.exit(0);
 }
 mkdirSync(dirname(OUT), { recursive: true });
 if (stills) { for (const s of stills) { drawFrame(Math.round(s * FPS)); writeFileSync(`${OUT}_${s}.ppm`, Buffer.concat([Buffer.from(`P6 ${BW} ${BH} 255\n`), out])); } process.exit(0); }
 const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${BW}x${BH}`, "-r", `${FPS}`, "-i", "-",
-  "-vf", process.env.AK_SMOOTH === "0" ? "scale=1080:1920:flags=neighbor" : "scale=1080:1920:flags=bicubic,unsharp=3:3:0.4:3:3:0", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], { stdio: ["pipe", "inherit", "inherit"] });
+  "-vf", ((OW, OH) => OW === BW && OH === BH ? "null" : process.env.AK_SMOOTH === "0" ? `scale=${OW}:${OH}:flags=neighbor` : `scale=${OW}:${OH}:flags=bicubic,unsharp=3:3:0.4:3:3:0`)(...(process.env.OUT_SIZE ? process.env.OUT_SIZE.split("x").map(Number) : S.meta.out ?? [1080, 1920])), "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], { stdio: ["pipe", "inherit", "inherit"] });
 for (let i = 0; i < N; i++) { if (!ff.stdin.write(Buffer.from(drawFrame(i)))) await new Promise((r) => ff.stdin.once("drain", r)); }
 ff.stdin.end();
 if (process.env.META) writeFileSync(join(dirname(process.env.META), "scenario.json"), JSON.stringify(S));   // the overlay reads this copy, so it never goes stale
-if (process.env.META) writeFileSync(process.env.META, JSON.stringify({ start: START, soldiers: S.meta.soldiers, fell: S.meta.fell, scenario: S.meta.title, fm: FM.map((f) => [f.l, f.c, f.d, f.z ?? 1]) }));
+if (process.env.META) writeFileSync(process.env.META, JSON.stringify({ start: START, soldiers: S.meta.soldiers, fell: S.meta.fell, scenario: S.meta.title, fm: FM.map((f) => [f.l, f.c, f.d, f.z ?? 1, f.tx, f.zi ?? 0]) }));
 await new Promise((r) => ff.on("close", r));
 console.error("done", OUT);

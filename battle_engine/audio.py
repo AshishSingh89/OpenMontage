@@ -43,20 +43,27 @@ def do_tts(scn, a, D):
         trim(raw, trimmed); print("tts", l["id"])
 
 def do_voice(scn, a, D):
-    DUR = scn["meta"]["duration"]; buf = np.zeros(DUR * SR + SR)
+    DUR = scn["meta"]["duration"]; buf = np.zeros(int(DUR * SR) + SR)
     for l in lines(a):
         raw = D / a_dir(l) / (l["id"] + ".wav"); src = raw.with_name("t_" + raw.name)
         src = src if src.exists() else raw
         if not src.exists(): raise SystemExit(f"missing speech file for line {l['id']}: run the tts step first")
         if not 0 <= l["t"] < DUR: raise SystemExit(f"line {l['id']} starts at {l['t']}s, outside the {DUR}s video")
         out = str(src) + ".f.wav"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-af", f"atempo={l['tempo']},aresample={SR}", "-ac", "1", out], check=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-af", f"atempo={l['tempo']},aresample={SR},dynaudnorm=f=120:g=9:p=0.9:m=8", "-ac", "1", out], check=True)
         w = wave.open(out); x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2") / 32768; i = int(l["t"] * SR)
+        # level every line to the same speech loudness (RMS of the voiced samples), so no line sits quieter than the rest
+        act = np.abs(x) > 0.02
+        if act.sum() > 100:
+            x = x * (0.13 / np.sqrt(np.mean(x[act] ** 2))) * l.get("gain", 1.0)
+            if "tail" in l:   # lift the last part of a line (its closing sentence) with a short ramp
+                fr, g = l["tail"]; c0 = int(len(x) * (1 - fr)); r = int(0.12 * SR); ramp = np.ones(len(x)); ramp[c0:] = g; ramp[c0 - r:c0] = np.linspace(1, g, r); x = x * ramp
+            x = np.tanh(x) / np.tanh(1.0) * 0.98
         buf[i:i + len(x)] += x[:len(buf) - i]
     peak = np.abs(buf).max()
     b = np.clip(buf / peak * 0.9, -1, 1) if peak > 0 else buf
     w = wave.open(str(D / a["voice_track"]), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-    w.writeframes((b[:DUR * SR] * 32767).astype("<i2").tobytes()); w.close(); print("voice ok")
+    w.writeframes((b[:int(DUR * SR)] * 32767).astype("<i2").tobytes()); w.close(); print("voice ok")
 
 def do_sfx(scn_path, cues, D, a):
     subprocess.run([sys.executable, str(HERE / "sfx.py"), scn_path, cues, str(D / a["sfx_track"])], check=True)

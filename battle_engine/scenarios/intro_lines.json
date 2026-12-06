@@ -1,0 +1,77 @@
+[
+ {
+  "id": "i01",
+  "t": 0,
+  "text": "युद्ध का पहला दिन। पांडवों के पास पंद्रह लाख सैनिक, वज्र व्यूह में। कौरवों के पास चौबीस लाख, सर्बतोमुख व्यूह में।",
+  "style": "Steady, grave and resonant; a pause after 'पहला दिन'; the Kaurava army sounds heavier. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "g1",
+  "t": 0,
+  "text": "आज के सेनापति। पांडवों की ओर से, धृष्टद्युम्न। कौरवों की ओर से, पितामह भीष्म।",
+  "style": "Announcing, weighty and proud; a beat of weight on each name, 'पितामह भीष्म' the heaviest. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "c1",
+  "t": 0,
+  "text": "भीष्म ने शंख फूँका। जवाब में, कृष्ण का पांचजन्य गूँज उठा।",
+  "style": "Resonant, building, a call and an answer; the second sentence louder and more powerful. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "i04",
+  "t": 46.5,
+  "max": 15,
+  "text": "तभी, निहत्थे युधिष्ठिर कौरवों की ओर चल पड़े। भीष्म, द्रोण, कृप, शल्य, चारों से आशीर्वाद माँगा। चारों ने दिया। फिर उन्होंने पुकारा: जो हमारे साथ आना चाहे, आ जाए। और धृतराष्ट्र का बेटा युयुत्सु, अपने ही भाइयों की सेना छोड़कर, पांडवों की ओर चल पड़ा।",
+  "style": "Grave, respectful; gentle warmth on 'आशीर्वाद'; then wonder and quiet admiration on the last sentence. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "c2",
+  "t": 0,
+  "text": "युद्ध शुरू!",
+  "style": "Loud, explosive, thundering call to battle. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "b1",
+  "t": 0,
+  "text": "द्वंद्व छिड़ गए। दाईं ओर, भीम, दुर्योधन से। बीच में, अभिमन्यु, भीष्म से। और बाईं ओर, उत्तर, शल्य से।",
+  "style": "Steady, clear, announcing each duel one by one; a beat of weight on every pair. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "b2",
+  "t": 0,
+  "text": "भीम की गदा के आगे, दुर्योधन पीछे हटते गए। उधर अभिमन्यु ने भीष्म का ध्वज काट गिराया।",
+  "style": "Triumphant, thunderous on Bhima's blow; then bright and astonished on the banner. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "b3",
+  "t": 0,
+  "text": "पर शल्य के सामने उत्तर नहीं टिक पाया। विराट का एक बेटा गिर गया।",
+  "style": "Tense, then slowing and heavy, but still fully voiced, on the last four words. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "b4",
+  "t": 0,
+  "text": "भाई को गिरता देख, श्वेत क्रोध में भर उठा। वह कौरव पंक्तियाँ चीरता हुआ शल्य तक पहुँचा। तभी भीष्म सामने आए, और श्वेत भी गिर गया। एक ही दिन में, विराट ने अपने दोनों बेटे खो दिए।",
+  "style": "Burning anger rising and surging as Shweta charges; then slow, heavy and grieving, but fully voiced, on the last two sentences. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "i07",
+  "t": 83,
+  "max": 15,
+  "text": "भीष्म रुके ही नहीं। उनके बाण पांडव सेना को चीरते चले गए। अर्जुन भिड़े, पर पितामह को कौन रोके। पांडव सेना डगमगाई। धृष्टद्युम्न ने पंक्तियाँ फिर जमाईं। फिर भी, दस हज़ार पांडव सैनिक गिर चुके थे।",
+  "style": "Rising tension, tight and fast; the weight of a heavy toll on 'दस हज़ार'. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "i08",
+  "t": 99,
+  "max": 15,
+  "text": "रात उतरी। कौरव शिविर में उत्सव। पांडव शिविर में चुप्पी। युधिष्ठिर टूटे हुए, कृष्ण पास बैठे। सुबह जिन्होंने आशीर्वाद दिया था, आज उन्हीं के हाथों विराट के दोनों बेटे गिरे। पहला दिन कौरवों का रहा। पर सत्रह दिन बाकी थे।",
+  "style": "Slow, tired and sorrowful but fully voiced; a pause before 'पहला दिन'; the last sentence held with a quiet challenge. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ },
+ {
+  "id": "cta",
+  "t": 0,
+  "text": "अगर वीडियो पसंद आया, तो लाइक और सब्सक्राइब ज़रूर करें। और कमेंट में बताइए, लंबे वीडियो में आप कौन-कौन से डिटेल्स देखना चाहते हैं?",
+  "style": "Warm, friendly and upbeat, speaking straight to the viewer; a smile in the voice; a gentle lift on the final question. Projected, strong and clearly audible on a phone speaker; never whispering, never fading at the end of a sentence."
+ }
+]

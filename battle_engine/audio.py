@@ -20,7 +20,6 @@ def load(p):
 
 def lines(a): return [dict(l, tempo=l.get("tempo", a["tempo"].get(l["kind"], 1.0))) for l in a["lines"]]
 
-def wav_of(D, l): return D / a_dir(l) / (l["id"] + ".wav")
 def a_dir(l): return l.get("dir", "vo")
 
 def trim(src, dst):
@@ -34,22 +33,28 @@ def do_tts(scn, a, D):
     tool = GeminiTTS()
     for l in lines(a):
         raw = D / a_dir(l) / (l["id"] + ".wav"); (D / a_dir(l)).mkdir(parents=True, exist_ok=True)
-        if raw.exists(): continue
+        trimmed = raw.with_name("t_" + raw.name)
+        if trimmed.exists(): continue
+        if raw.exists():
+            trim(raw, trimmed); print("trimmed", l["id"]); continue
         v = a["voices"].get(l.get("who", "narrator"), a["voices"]["narrator"])
         r = tool.execute({"text": l["text"], "voice_id": l.get("voice", v["voice"]), "style": l.get("style", v.get("style", "")), "output_path": str(raw)})
         if not r.success: raise SystemExit(f"tts failed for {l['id']}: {r.error}")
-        trim(raw, raw.with_name("t_" + raw.name)); print("tts", l["id"])
+        trim(raw, trimmed); print("tts", l["id"])
 
 def do_voice(scn, a, D):
     DUR = scn["meta"]["duration"]; buf = np.zeros(DUR * SR + SR)
     for l in lines(a):
         raw = D / a_dir(l) / (l["id"] + ".wav"); src = raw.with_name("t_" + raw.name)
         src = src if src.exists() else raw
+        if not src.exists(): raise SystemExit(f"missing speech file for line {l['id']}: run the tts step first")
+        if not 0 <= l["t"] < DUR: raise SystemExit(f"line {l['id']} starts at {l['t']}s, outside the {DUR}s video")
         out = str(src) + ".f.wav"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-af", f"atempo={l['tempo']},aresample={SR}", "-ac", "1", out], check=True)
         w = wave.open(out); x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2") / 32768; i = int(l["t"] * SR)
         buf[i:i + len(x)] += x[:len(buf) - i]
-    b = np.clip(buf / np.abs(buf).max() * 0.9, -1, 1)
+    peak = np.abs(buf).max()
+    b = np.clip(buf / peak * 0.9, -1, 1) if peak > 0 else buf
     w = wave.open(str(D / a["voice_track"]), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((b[:DUR * SR] * 32767).astype("<i2").tobytes()); w.close(); print("voice ok")
 

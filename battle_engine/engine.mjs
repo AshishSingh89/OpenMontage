@@ -3,7 +3,7 @@
 // AKPixelEffects at 2x detail (640x360 grid). Pure Node + ffmpeg. usage: node make.mjs <out.mp4> | node make.mjs <outprefix> --still t1,t2,...
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { loadEffect, renderFrames } from "../third_party/akpixeleffects/tools/lib/fxlib.mjs";
 import { setRes, createFrame, clearFrame, painterFor, posed, posedParts, poseAt, skeleton, READY, STAND } from "../third_party/akpixeleffects/src/core/index.js";
 
@@ -810,6 +810,7 @@ const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_
   "-vf", process.env.AK_SMOOTH === "0" ? "scale=1080:1920:flags=neighbor" : "scale=1080:1920:flags=bicubic,unsharp=3:3:0.4:3:3:0", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], { stdio: ["pipe", "inherit", "inherit"] });
 for (let i = 0; i < N; i++) { if (!ff.stdin.write(Buffer.from(drawFrame(i)))) await new Promise((r) => ff.stdin.once("drain", r)); }
 ff.stdin.end();
+if (process.env.META) writeFileSync(join(dirname(process.env.META), "scenario.json"), JSON.stringify(S));   // the overlay reads this copy, so it never goes stale
 if (process.env.META) writeFileSync(process.env.META, JSON.stringify({ start: START, soldiers: S.meta.soldiers, fell: S.meta.fell, scenario: S.meta.title, fm: FM.map((f) => [f.l, f.c, f.d, f.z ?? 1]) }));
 await new Promise((r) => ff.on("close", r));
 console.error("done", OUT);

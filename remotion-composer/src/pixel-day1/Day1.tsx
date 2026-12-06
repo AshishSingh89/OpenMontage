@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, delayRender, continueRender } from "remotion";
 
-const S = 6; // board unit -> px
 const EN = '"Avenir Next Condensed","Avenir Next","Helvetica Neue",Arial,sans-serif';
 const HI = '"Kohinoor Devanagari","Devanagari Sangam MN","Devanagari MT",sans-serif';
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -16,7 +15,7 @@ const useData = () => {
   return d;
 };
 
-const Plate: React.FC<{ x: number; y: number; text: string; color: string; o: number }> = ({ x, y, text, color, o }) => (
+const Plate: React.FC<{ S: number; x: number; y: number; text: string; color: string; o: number }> = ({ S, x, y, text, color, o }) => (
   <div style={{ position: "absolute", left: x * S, top: y * S, transform: "translate(-50%,-50%)", padding: "2px 7px 3px", font: `700 14px/1 ${EN}`, letterSpacing: "0.09em", color: "#f8f1e3", background: "rgba(12,10,22,0.82)", border: `1px solid ${color}`, borderRadius: 4, opacity: o, whiteSpace: "nowrap" }}>{text}</div>
 );
 const Txt: React.FC<{ x?: number; y: number; size: number; color?: string; o?: number; w?: number; sp?: number }> = ({ x = 540, y, size, color = "#fff1d0", o = 1, w = 700, sp = 0.08, children }) => (
@@ -26,9 +25,8 @@ const Txt: React.FC<{ x?: number; y: number; size: number; color?: string; o?: n
 export const Day1: React.FC = () => {
   const frame = useCurrentFrame();
   const data = useData();
-  const t = frame / 30;
   if (!data) return <AbsoluteFill style={{ background: "#000" }} />;
-  const sc = data.sc, OV = sc.overlay, ARMY = sc.armies.map((a: any, i: number) => ({ name: a.name, ...OV.armies[i] }));
+  const sc = data.sc, S = 1080 / sc.meta.width, t = frame / sc.meta.fps, OV = sc.overlay, ARMY = sc.armies.map((a: any, i: number) => ({ name: a.name, ...OV.armies[i] }));
   // heroes by id: name, army, tier; a companion (Krishna) shares his host's plate and speaks as the host's ring
   const WHO: Record<string, { n: string; a: number; sup: boolean; comp?: { n: string; c: string } }> = {};
   const rgb = (c: number[]) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
@@ -61,8 +59,8 @@ export const Day1: React.FC = () => {
         const w = WHO[id]; if (!w || la < 0.03 || zoomed) return null;
         return (
           <React.Fragment key={id}>
-            <Plate x={x} y={y} text={w.n} color={ARMY[w.a].c} o={la} />
-            {w.comp && <Plate x={x} y={y + 8} text={w.comp.n} color={w.comp.c} o={la} />}
+            <Plate S={S} x={x} y={y} text={w.n} color={ARMY[w.a].c} o={la} />
+            {w.comp && <Plate S={S} x={x} y={y + 8} text={w.comp.n} color={w.comp.c} o={la} />}
           </React.Fragment>
         );
       })}

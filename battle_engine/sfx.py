@@ -81,7 +81,8 @@ def play(kind, t, g, pan=0.0):
         x = {"impact": lambda: add(boom(0.9) * 0.8, bp(noise(0.4), 500, 5000) * np.exp(-tt(0.4) / 0.08) * 0.8), "slash": lambda: add(whoosh(0.35) * 1.6, clang(1400, 0.6) * 0.4), "death": lambda: add(boom(1.6) * 0.7, bell(110, 1.6) * 0.3)}[kind]()
     put(t, x / (np.max(np.abs(x)) + 1e-9), g, pan)
 def op_strikes():
-    kinds = {"slam": ["impact"], "parry": ["slash"], "spear": ["slash", "impact"], "smite": ["impact"], "ricochet": ["slash"], "crit": ["impact"]}
+    kinds = {"slam": ["impact"], "parry": ["slash"], "spear": ["slash", "impact"], "smite": ["impact"], "ricochet": ["slash"], "crit": ["impact"],
+             "smash": ["impact", "impact"], "cleave": ["slash", "impact"], "thunder": ["impact", "slash"]}   # Day 2 kinds; heavy ones layer two takes
     for t0, imp in c.get("strikes", []):
         for k in kinds.get(imp, ["impact"]): play(k, t0, 0.55 if k == "impact" else 0.5)
     for t0 in c.get("falls", []): play("death", t0 + 0.1, 0.6)
